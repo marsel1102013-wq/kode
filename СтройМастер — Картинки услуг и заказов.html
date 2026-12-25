@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СтройМастер — Проверенные строители для любых задач</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
+                        'card-hover': '0 20px 35px -10px rgba(15, 23, 42, 0.09), 0 8px 16px -6px rgba(245, 158, 11, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Soft scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hide scrollbar on horizontal category filter bar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.3s ease-out both;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-slate-900 flex flex-col min-h-screen">
+
+    <!-- ================= HEADER / NAVIGATION ================= -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-xs transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-2 sm:gap-3 h-16 sm:h-20">
+                <!-- Logo -->
+                <a href="#top" id="brand-logo-link" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform duration-200">
+                        <i data-lucide="hard-hat" class="w-5 h-5 stroke-[2.2]"></i>
+                    </div>
+                    <div class="flex flex-col leading-tight">
+                        <span id="brand-name" class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                            Строй<span class="text-amber-500">Мастер</span>
+                        </span>
+                        <span id="brand-subtitle" class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Сервис услуг</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Header Search Bar -->
+                <div class="hidden xl:flex flex-1 max-w-md mx-2">
+                    <div class="relative w-full flex items-center">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="header-search-input"
+                            placeholder="Поиск услуги или мастера..."
+                            class="w-full pl-10 pr-9 py-2.5 bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/60 focus:border-amber-500 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-amber-500/10 transition-all"
+                        >
+                        <button type="button" id="header-clear-search" class="hidden absolute right-2.5 p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors" aria-label="Clear search">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Actions: Nav + Admin Button + Language Switcher + Cart Button -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 mr-1">
+                        <a href="#catalog" id="nav-services" class="hover:text-amber-600 transition-colors py-1">Услуги</a>
+                        <a href="#how-it-works" id="nav-how" class="hover:text-amber-600 transition-colors py-1">Как это работает</a>
+                    </nav>
+
+                    <!-- Admin Panel Button (Desktop/Tablet) -->
+                    <button
+                        type="button"
+                        id="admin-toggle-btn"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all duration-200 active:scale-95 bg-amber-50/90 text-amber-900 border-amber-200/80 hover:bg-amber-100"
+                    >
+                        <i data-lucide="layout-dashboard" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                        <span id="admin-btn-label">Админ-панель</span>
+                        <span id="admin-new-badge" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-amber-500 text-slate-950 rounded-full">0</span>
+                    </button>
+
+                    <!-- Pill-style Language Switcher (Desktop/Tablet) -->
+                    <div class="hidden sm:flex items-center bg-slate-100/90 p-1 rounded-full border border-slate-200/80" role="group" aria-label="Language switcher">
+                        <button type="button" data-lang="ru" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all">RU</button>
+                        <button type="button" data-lang="uz" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all">UZ</button>
+                        <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all">EN</button>
+                    </div>
+
+                    <!-- Cart Button -->
+                    <button type="button" id="open-cart-btn" class="relative flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-3.5 sm:px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-sm active:scale-95">
+                        <i data-lucide="shopping-cart" class="w-4 h-4 text-amber-400"></i>
+                        <span id="cart-btn-label" class="hidden sm:inline">Заказ</span>
+                        <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold bg-amber-500 text-slate-950 rounded-full">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button type="button" id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Toggle Menu">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Filter Bar in Header (Catalog view) -->
+            <div id="header-category-bar" class="py-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div id="header-category-filters" class="flex items-center gap-2">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-slate-100 px-4 pt-3 pb-5 space-y-3 shadow-lg">
+            <!-- Mobile Language Switcher -->
+            <div class="flex items-center justify-between px-1 pb-2.5 border-b border-slate-100">
+                <span id="mobile-lang-label" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Язык</span>
+                <div class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200">
+                    <button type="button" data-lang="ru" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all">RU</button>
+                    <button type="button" data-lang="uz" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all">UZ</button>
+                    <button type="button" data-lang="en" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all">EN</button>
+                </div>
+            </div>
+
+            <!-- Mobile Search -->
+            <div class="relative xl:hidden">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                    type="text"
+                    id="mobile-search-input"
+                    placeholder="Поиск услуги или мастера..."
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-100 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                >
+            </div>
+
+            <div class="space-y-1">
+                <a href="#catalog" id="mobile-nav-services" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700 mobile-link transition-colors">Услуги</a>
+                <a href="#how-it-works" id="mobile-nav-how" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700 mobile-link transition-colors">Как это работает</a>
+            </div>
+
+            <!-- Mobile Admin Button -->
+            <button
+                type="button"
+                id="mobile-admin-btn"
+                class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition-colors"
+            >
+                <span class="flex items-center gap-2">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-amber-600"></i>
+                    <span id="mobile-admin-label">Админ-панель</span>
+                </span>
+                <span id="mobile-admin-badge" class="hidden px-2 py-0.5 text-xs font-extrabold bg-amber-500 text-slate-950 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= CLIENT STOREFRONT VIEW ================= -->
+    <div id="client-view" class="flex-1">
+        <!-- HERO SECTION -->
+        <section id="top" class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white py-14 sm:py-20 lg:py-24">
+            <div class="absolute inset-0 opacity-[0.12] pointer-events-none" style="background-image: radial-gradient(#fbbf24 1px, transparent 1px); background-size: 26px 26px;"></div>
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-orange-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs sm:text-sm font-medium mb-6 backdrop-blur-xs">
+                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                    <span id="hero-badge">Гарантия на все работы до 2 лет • Проверенные бригады</span>
+                </div>
+
+                <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.12] mb-5">
+                    <span id="hero-title-main">Найдите проверенных строителей</span>
+                    <span id="hero-title-accent" class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400">для любых задач</span>
+                </h1>
+
+                <p id="hero-subtitle" class="text-slate-300/90 text-base sm:text-lg max-w-2xl mx-auto mb-9 leading-relaxed">
+                    От замены сантехники до капитального ремонта под ключ. Прозрачные расценки, расчёт объёма и оформление заявки в пару кликов.
+                </p>
+
+                <!-- Hero Search Bar -->
+                <div class="max-w-2xl mx-auto mb-10">
+                    <div class="relative flex items-center bg-white rounded-2xl p-1.5 sm:p-2 shadow-2xl shadow-black/25 ring-1 ring-white/20">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-3 shrink-0"></i>
+                        <input
+                            type="text"
+                            id="hero-search-input"
+                            placeholder="Поиск услуги или мастера (плитка, электрик, обои)..."
+                            class="w-full px-3 py-2.5 text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none text-sm sm:text-base"
+                        >
+                        <button type="button" id="hero-search-btn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 sm:px-7 py-2.5 rounded-xl transition-all shrink-0 text-sm sm:text-base shadow-xs active:scale-95">
+                            Найти
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 Clean Trust Stats -->
+                <div id="hero-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto pt-1">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES CATALOG -->
+        <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span id="catalog-eyebrow" class="text-amber-600 font-bold text-xs uppercase tracking-widest">Каталог работ</span>
+                    <h2 id="catalog-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">Строительные услуги</h2>
+                    <p id="catalog-subtitle" class="text-slate-500 mt-1 text-sm sm:text-base">Выберите нужные работы и добавьте их в заказ для расчёта сметы</p>
+                </div>
+                <div class="flex items-center gap-3 self-start sm:self-auto">
+                    <span class="text-xs sm:text-sm font-medium text-slate-600 bg-white px-4 py-2.5 rounded-xl border border-slate-200/80 shadow-2xs">
+                        <span id="showing-label">Найдено услуг:</span> <span id="services-count" class="font-extrabold text-amber-600">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Services Grid -->
+            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Rendered via JavaScript -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-16 px-6 bg-white rounded-3xl border border-slate-200/80 shadow-soft">
+                <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-400">
+                    <i data-lucide="search-x" class="w-8 h-8"></i>
+                </div>
+                <h3 id="empty-title" class="text-lg font-bold text-slate-900 mb-1">По вашему запросу ничего не найдено</h3>
+                <p id="empty-subtitle" class="text-slate-500 text-sm mb-6 max-w-md mx-auto">Попробуйте изменить поисковый запрос или выбрать другую категорию.</p>
+                <button type="button" id="reset-filters-btn" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm transition-colors shadow-xs">
+                    Показать все услуги
+                </button>
+            </div>
+        </main>
+
+        <!-- HOW IT WORKS -->
+        <section id="how-it-works" class="bg-white border-t border-slate-200/80 py-16 sm:py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span id="how-eyebrow" class="text-amber-600 font-bold text-xs uppercase tracking-widest">Простой процесс</span>
+                    <h2 id="how-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Как работает «СтройМастер»</h2>
+                    <p id="how-subtitle" class="text-slate-500 mt-2 text-sm sm:text-base">Всего 3 шага от заявки до аккуратного результата на объекте</p>
+                </div>
+
+                <div id="how-steps-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= ADMIN PANEL VIEW ================= -->
+    <section id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 fade-in-up">
+        <!-- Admin Top Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-soft">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-bold mb-2">
+                    <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span id="admin-badge-text">Управление заявками и каталогом</span>
+                </div>
+                <h1 id="admin-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Панель администратора</h1>
+                <p id="admin-subtitle" class="text-slate-500 text-sm mt-1">Отслеживайте заказы клиентов, меняйте статусы и управляйте услугами</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+                <button
+                    type="button"
+                    id="admin-reset-demo-btn"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors"
+                >
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span id="admin-reset-demo-label">Сбросить демо-данные</span>
+                </button>
+                <button
+                    type="button"
+                    id="admin-back-catalog-btn"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 transition-colors shadow-xs"
+                >
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span id="admin-back-label">Вернуться в каталог</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Cards Grid -->
+        <div id="admin-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Admin Tabs Navigation -->
+        <div class="flex flex-wrap items-center gap-2 mb-6 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/70 w-fit">
+            <button
+                type="button"
+                data-admin-tab="orders"
+                id="tab-orders-btn"
+                class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all"
+            >
+                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                <span id="tab-orders-label">Заказы</span>
+                <span id="tab-orders-count" class="px-2 py-0.5 text-xs rounded-full bg-white/90 text-slate-800 font-extrabold">0</span>
+            </button>
+            <button
+                type="button"
+                data-admin-tab="services"
+                id="tab-services-btn"
+                class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all"
+            >
+                <i data-lucide="wrench" class="w-4 h-4"></i>
+                <span id="tab-services-label">Услуги и цены</span>
+                <span id="tab-services-count" class="px-2 py-0.5 text-xs rounded-full bg-white/90 text-slate-800 font-extrabold">0</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: ORDERS MANAGEMENT -->
+        <div id="admin-tab-orders" class="space-y-6">
+            <!-- Filter & Search Controls -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Status Filter Pills -->
+                <div id="admin-status-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Search & Clear All -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div class="relative min-w-[240px]">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="admin-order-search"
+                            placeholder="Поиск по номеру, имени, телефону, адресу..."
+                            class="w-full pl-9 pr-4 py-2 bg-slate-50 focus:bg-white border border-slate-200 focus:border-amber-500 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-200 transition-all"
+                        >
+                    </div>
+                    <button
+                        type="button"
+                        id="admin-clear-orders-btn"
+                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition-colors shrink-0"
+                    >
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span id="admin-clear-orders-label">Очистить все</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Orders Table Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft overflow-hidden">
+                <div id="admin-orders-table-wrap" class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th id="th-order-id" class="py-4 px-5">№ Заказа</th>
+                                <th id="th-order-client" class="py-4 px-5">Клиент и контакты</th>
+                                <th id="th-order-items" class="py-4 px-5">Услуги</th>
+                                <th id="th-order-date" class="py-4 px-5">Дата</th>
+                                <th id="th-order-total" class="py-4 px-5">Сумма</th>
+                                <th id="th-order-status" class="py-4 px-5">Статус</th>
+                                <th id="th-order-actions" class="py-4 px-5 text-right">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Orders Empty State -->
+                <div id="admin-orders-empty" class="hidden text-center py-14 px-6">
+                    <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-3 text-slate-400">
+                        <i data-lucide="inbox" class="w-7 h-7"></i>
+                    </div>
+                    <p id="admin-orders-empty-title" class="font-bold text-slate-800 text-base mb-1">Заказов не найдено</p>
+                    <p id="admin-orders-empty-sub" class="text-slate-500 text-xs sm:text-sm">Измените фильтр статуса или поисковый запрос.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: SERVICES & PRICES MANAGEMENT -->
+        <div id="admin-tab-services" class="hidden space-y-6">
+            <!-- Add New Service Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-6">
+                <div class="flex items-center gap-2.5 mb-5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="add-service-title" class="font-display text-lg font-extrabold text-slate-900">Добавить новую услугу</h2>
+                        <p id="add-service-sub" class="text-xs text-slate-500">Новая услуга сразу появится в каталоге и сохранится в браузере</p>
+                    </div>
+                </div>
+
+                <form id="admin-add-service-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+                    <div class="lg:col-span-2">
+                        <label id="lbl-new-srv-title" class="block text-xs font-bold text-slate-600 mb-1.5">Название услуги *</label>
+                        <input type="text" id="new-srv-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label id="lbl-new-srv-cat" class="block text-xs font-bold text-slate-600 mb-1.5">Категория</label>
+                        <select id="new-srv-cat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm bg-white">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label id="lbl-new-srv-contractor" class="block text-xs font-bold text-slate-600 mb-1.5">Мастер / Бригада</label>
+                        <input type="text" id="new-srv-contractor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label id="lbl-new-srv-price" class="block text-xs font-bold text-slate-600 mb-1.5">Базовая цена *</label>
+                        <input type="number" id="new-srv-price" min="1" step="any" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <button type="submit" id="btn-add-srv-submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition-colors shadow-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span id="btn-add-srv-label">Добавить</span>
+                        </button>
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-6 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <label id="lbl-new-srv-preset" class="block text-xs font-bold text-slate-600 mb-2">Иллюстрация услуги</label>
+                            <div id="new-srv-preset-picker" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <img id="new-srv-image-preview" src="" alt="Preview" class="w-16 h-12 rounded-xl object-cover border border-slate-200 bg-slate-100">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                                <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-600"></i>
+                                <span id="lbl-new-srv-upload">Своё фото</span>
+                                <input type="file" id="new-srv-file" accept="image/*" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Services List & Quick Price Editor -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 id="manage-services-heading" class="font-display font-bold text-slate-900 text-base">Список услуг и редактирование цен</h3>
+                    <span id="manage-services-hint" class="text-xs text-slate-400">Изменения применяются мгновенно</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th id="th-srv-name" class="py-3.5 px-5">Услуга</th>
+                                <th id="th-srv-cat" class="py-3.5 px-5">Категория</th>
+                                <th id="th-srv-master" class="py-3.5 px-5">Исполнитель</th>
+                                <th id="th-srv-unit" class="py-3.5 px-5">Ед. изм.</th>
+                                <th id="th-srv-price" class="py-3.5 px-5">Цена (текущий язык)</th>
+                                <th id="th-srv-actions" class="py-3.5 px-5 text-right">Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-services-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950">
+                            <i data-lucide="hard-hat" class="w-5 h-5"></i>
+                        </div>
+                        <span id="footer-brand-name" class="font-display text-xl font-extrabold text-white">Строй<span class="text-amber-500">Мастер</span></span>
+                    </div>
+                    <p id="footer-desc" class="text-sm max-w-sm leading-relaxed text-slate-400"></p>
+                </div>
+                <div>
+                    <h4 id="footer-nav-title" class="text-white font-bold mb-4 text-xs uppercase tracking-widest"></h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#catalog" id="footer-link-services" class="hover:text-amber-400 transition-colors"></a></li>
+                        <li><a href="#how-it-works" id="footer-link-how" class="hover:text-amber-400 transition-colors"></a></li>
+                        <li>
+                            <button type="button" id="footer-link-admin" class="hover:text-amber-400 transition-colors text-left"></button>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 id="footer-contact-title" class="text-white font-bold mb-4 text-xs uppercase tracking-widest"></h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="phone" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                            <span id="footer-phone"></span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="mail" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                            <span id="footer-email"></span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="clock" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                            <span id="footer-hours"></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+                <p id="footer-copy"></p>
+                <div class="flex gap-6">
+                    <a href="#top" id="footer-privacy" class="hover:text-white transition-colors"></a>
+                    <a href="#top" id="footer-terms" class="hover:text-white transition-colors"></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= SERVICE DETAILS MODAL ================= -->
+    <div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs opacity-0 transition-opacity duration-200">
+        <div id="service-modal-content" class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl transform scale-95 transition-transform duration-200">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- ================= ORDER DETAILS MODAL (ADMIN) ================= -->
+    <div id="order-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs opacity-0 transition-opacity duration-200">
+        <div id="order-detail-modal-content" class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl transform scale-95 transition-transform duration-200 p-6 sm:p-7">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- ================= SLIDE-OVER SHOPPING CART DRAWER ================= -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs transition-opacity duration-300 opacity-0"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200/80">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                </div>
+                <h2 id="cart-title" class="font-display text-lg font-extrabold text-slate-900">Ваш заказ</h2>
+            </div>
+            <button type="button" id="close-cart-btn" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors" aria-label="Close Cart">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Cart Items -->
+            <div id="cart-items-container" class="space-y-3.5"></div>
+
+            <!-- Empty Cart State -->
+            <div id="cart-empty" class="text-center py-12">
+                <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-400">
+                    <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                </div>
+                <p id="cart-empty-title" class="font-bold text-slate-800 mb-1">Корзина пока пуста</p>
+                <p id="cart-empty-subtitle" class="text-sm text-slate-500">Добавьте нужные услуги из каталога, чтобы оформить заявку.</p>
+            </div>
+
+            <!-- Checkout Form -->
+            <form id="checkout-form" class="hidden space-y-4 pt-6 border-t border-slate-200/80">
+                <h3 id="form-title" class="font-display font-bold text-slate-900 text-base">Данные для выезда мастера</h3>
+                <div>
+                    <label id="label-name" class="block text-xs font-semibold text-slate-600 mb-1">Ваше имя *</label>
+                    <input type="text" id="order-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm transition-all">
+                </div>
+                <div>
+                    <label id="label-phone" class="block text-xs font-semibold text-slate-600 mb-1">Телефон *</label>
+                    <input type="tel" id="order-phone" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm transition-all">
+                </div>
+                <div>
+                    <label id="label-address" class="block text-xs font-semibold text-slate-600 mb-1">Адрес объекта *</label>
+                    <input type="text" id="order-address" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm transition-all">
+                </div>
+                <div>
+                    <label id="label-date" class="block text-xs font-semibold text-slate-600 mb-1">Желаемая дата</label>
+                    <input type="date" id="order-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm transition-all">
+                </div>
+            </form>
+
+            <!-- Confirmation Message -->
+            <div id="order-success" class="hidden text-center py-8 bg-emerald-50/90 border border-emerald-200 rounded-2xl p-6">
+                <div class="w-14 h-14 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-md shadow-emerald-500/30">
+                    <i data-lucide="check" class="w-8 h-8"></i>
+                </div>
+                <h3 id="success-title" class="font-display text-lg font-extrabold text-emerald-900 mb-2">Заказ успешно оформлен!</h3>
+                <p id="order-success-text" class="text-sm text-emerald-700 mb-5"></p>
+                <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                    <button type="button" id="new-order-btn" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-colors">
+                        Вернуться в каталог
+                    </button>
+                    <button type="button" id="open-admin-from-success-btn" class="px-4 py-2.5 bg-white hover:bg-emerald-100/60 text-emerald-900 border border-emerald-300 font-semibold rounded-xl text-sm transition-colors">
+                        В админ-панель
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer Footer: Subtotal, 5% Fee & Total -->
+        <div id="cart-footer" class="hidden px-6 py-5 bg-slate-50/90 border-t border-slate-200/80 space-y-3">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-slate-600">
+                    <span id="subtotal-label">Подытог</span>
+                    <span id="cart-subtotal" class="font-semibold text-slate-800">0 ₽</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span id="fee-label">Сервис и гарантия (5%)</span>
+                    <span id="cart-fee" class="font-semibold text-slate-800">0 ₽</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 text-base">
+                    <span id="total-label" class="font-bold text-slate-900">Итого (примерно)</span>
+                    <span id="cart-total" class="text-xl font-extrabold text-slate-900">0 ₽</span>
+                </div>
+            </div>
+            <button type="submit" form="checkout-form" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-md shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <span id="submit-order-label">Оформить заказ</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <p id="cart-disclaimer" class="text-[11px] text-center text-slate-400">Оплата производится только после выполнения и приёмки работ</p>
+        </div>
+    </aside>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700/80 text-sm font-medium transition-all duration-300 opacity-0 translate-y-4">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="toast-message">Добавлено в заказ</span>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        const CATEGORY_IDS = ["all", "renovation", "plumbing", "electrical", "roofing", "painting", "masonry"];
+        const ORDER_STATUSES = ["new", "in_progress", "completed", "cancelled"];
+
+        const STORAGE_KEYS = {
+            lang: "buildmaster_lang",
+            orders: "buildmaster_orders_v1",
+            services: "buildmaster_services_v1"
+        };
+
+        // Complete UI translations & localized data for RU, UZ, EN (no reviews section)
+        const I18N = {
+            ru: {
+                htmlLang: "ru",
+                pageTitle: "СтройМастер — Проверенные строители для любых задач",
+                brandFirst: "Строй",
+                brandSecond: "Мастер",
+                brandSubtitle: "Сервис услуг",
+                navServices: "Услуги",
+                navHow: "Как это работает",
+                adminBtnLabel: "Админ-панель",
+                adminCatalogBtnLabel: "Каталог",
+                mobileLangLabel: "Язык",
+                cartBtnLabel: "Заказ",
+                searchPlaceholder: "Поиск услуги или мастера...",
+                heroSearchPlaceholder: "Поиск услуги или мастера (плитка, электрик, обои)...",
+                heroSearchBtn: "Найти",
+                heroBadge: "Гарантия на все работы до 2 лет • Проверенные бригады",
+                heroTitleMain: "Найдите проверенных строителей",
+                heroTitleAccent: "для любых задач",
+                heroSubtitle: "От замены сантехники до капитального ремонта под ключ. Фиксированные расценки, точный расчёт объёма и оформление заявки без предоплаты.",
+                stats: [
+                    { value: "1 200+", label: "Проверенных мастеров" },
+                    { value: "18 тыс+", label: "Выполненных заказов" },
+                    { value: "24/7", label: "Приём заявок онлайн" },
+                    { value: "100%", label: "Гарантия качества" }
+                ],
+                categories: {
+                    all: "Все",
+                    renovation: "Ремонт под ключ",
+                    plumbing: "Сантехника",
+                    electrical: "Электрика",
+                    roofing: "Кровля",
+                    painting: "Малярные работы",
+                    masonry: "Плитка и бетон"
+                },
+                catalogEyebrow: "Каталог работ",
+                catalogTitle: "Строительные услуги",
+                catalogSubtitle: "Выберите нужные работы и добавьте их в заказ для расчёта стоимости",
+                showingLabel: "Найдено услуг:",
+                emptyTitle: "По вашему запросу ничего не найдено",
+                emptySubtitle: "Попробуйте изменить поисковый запрос или выбрать другую категорию.",
+                resetFiltersBtn: "Показать все услуги",
+                estTimeLabel: "Срок:",
+                startingAtLabel: "Стоимость от",
+                btnDetails: "Подробнее",
+                btnAddCart: "В корзину",
+                modalIncludedTitle: "Что входит в услугу:",
+                modalQtyTitle: "Выберите объём / количество",
+                modalEstTotal: "Примерная стоимость",
+                howEyebrow: "Простой процесс",
+                howTitle: "Как работает «СтройМастер»",
+                howSubtitle: "Всего 3 шага от заявки до аккуратного результата на объекте",
+                steps: [
+                    {
+                        num: "1",
+                        bg: "bg-amber-500 text-slate-950 shadow-amber-500/20",
+                        title: "Выбор услуги",
+                        desc: "Найдите нужные строительные или ремонтные работы в каталоге, изучите состав работ и добавьте услуги в корзину с примерным объёмом."
+                    },
+                    {
+                        num: "2",
+                        bg: "bg-slate-900 text-amber-400",
+                        title: "Согласование и выезд",
+                        desc: "Мастер свяжется с вами для уточнения деталей, подтвердит итоговую смету и приедет на объект в удобный для вас день."
+                    },
+                    {
+                        num: "3",
+                        bg: "bg-orange-600 text-white shadow-orange-500/20",
+                        title: "Оплата по факту",
+                        desc: "Вы проверяете качество выполненных работ, принимаете объект и только после этого оплачиваете услуги мастера."
+                    }
+                ],
+                footerDesc: "Удобный сервис для поиска проверенных строителей, отделочников, сантехников и электриков с гарантией качества.",
+                footerNavTitle: "Навигация",
+                footerContactTitle: "Контакты",
+                footerPhone: "+7 (800) 555-35-35",
+                footerEmail: "info@stroymaster.ru",
+                footerHours: "Ежедневно с 08:00 до 22:00",
+                footerCopy: "© 2026 СтройМастер. Все права защищены.",
+                footerPrivacy: "Политика конфиденциальности",
+                footerTerms: "Пользовательское соглашение",
+                cartTitle: "Ваш заказ",
+                cartEmptyTitle: "Корзина пока пуста",
+                cartEmptySubtitle: "Добавьте нужные услуги из каталога, чтобы оформить заявку.",
+                formTitle: "Данные для выезда мастера",
+                labelName: "Ваше имя *",
+                placeholderName: "Например: Иван Иванов",
+                labelPhone: "Телефон *",
+                placeholderPhone: "+7 (999) 000-00-00",
+                labelAddress: "Адрес объекта *",
+                placeholderAddress: "Улица, дом, квартира",
+                labelDate: "Желаемая дата",
+                subtotalLabel: "Подытог",
+                feeLabel: "Сервис и гарантия (5%)",
+                totalLabel: "Итого (примерно)",
+                submitOrderLabel: "Оформить заказ",
+                cartDisclaimer: "Оплата производится только после выполнения и приёмки работ",
+                successTitle: "Заказ успешно оформлен!",
+                successText: (name, ref) => `${name}, номер вашей заявки ${ref}. Заявка сохранена в системе и передана в работу.`,
+                newOrderBtn: "Вернуться в каталог",
+                openAdminFromSuccessBtn: "Открыть админ-панель",
+                toastAdded: (title) => `«${title}» добавлено в заказ`,
+                toastOrderCreated: (ref) => `Заказ ${ref} добавлен в админ-панель`,
+                toastStatusUpdated: (ref, statusLabel) => `Статус ${ref}: «${statusLabel}»`,
+                toastOrderDeleted: (ref) => `Заказ ${ref} удалён`,
+                toastOrdersCleared: "Все заказы очищены",
+                toastDemoReset: "Демо-данные восстановлены",
+                toastPriceUpdated: (title) => `Цена услуги «${title}» обновлена`,
+                toastServiceAdded: (title) => `Услуга «${title}» добавлена в каталог`,
+                toastServiceDeleted: (title) => `Услуга «${title}» удалена`,
+                toastOrderPhotoUpdated: (ref) => `Картинка заказа ${ref} обновлена`,
+                refPrefix: "SM-",
+                // Admin strings
+                adminBadgeText: "Управление заявками и каталогом",
+                adminTitle: "Панель администратора",
+                adminSubtitle: "Просматривайте все заказы, меняйте их статусы и управляйте услугами каталога",
+                adminResetDemoLabel: "Сбросить демо-данные",
+                adminBackLabel: "Вернуться в каталог",
+                kpiTotalOrders: "Всего заказов",
+                kpiActiveOrders: "Новые и в работе",
+                kpiRevenue: "Общая сумма заявок",
+                kpiServicesCount: "Услуг в каталоге",
+                tabOrdersLabel: "Заказы",
+                tabServicesLabel: "Услуги и цены",
+                orderStatuses: {
+                    all: "Все",
+                    new: "Новый",
+                    in_progress: "В работе",
+                    completed: "Выполнен",
+                    cancelled: "Отменён"
+                },
+                orderSearchPlaceholder: "Поиск по № заказа, имени, телефону, адресу...",
+                adminClearOrdersLabel: "Очистить все",
+                thOrderId: "№ Заказа",
+                thOrderClient: "Клиент и контакты",
+                thOrderItems: "Услуги",
+                thOrderDate: "Дата",
+                thOrderTotal: "Сумма",
+                thOrderStatus: "Статус",
+                thOrderActions: "Действия",
+                btnDetailsOrder: "Детали",
+                btnDeleteOrder: "Удалить",
+                adminOrdersEmptyTitle: "Заказов не найдено",
+                adminOrdersEmptySub: "Попробуйте выбрать другой статус или изменить поисковый запрос.",
+                modalOrderTitle: "Детали заказа",
+                modalOrderClient: "Клиент",
+                modalOrderPhone: "Телефон",
+                modalOrderAddress: "Адрес объекта",
+                modalOrderDate: "Желаемая дата",
+                modalOrderCreated: "Создан",
+                modalOrderPositions: "Состав заказа",
+                modalOrderSubtotal: "Подытог",
+                modalOrderFee: "Сервисный сбор (5%)",
+                modalOrderTotal: "Итого",
+                modalOrderPhotoTitle: "Фото / картинка заказа",
+                modalOrderChoosePreset: "Готовые сцены:",
+                modalOrderUploadBtn: "Загрузить файл",
+                modalCloseBtn: "Закрыть",
+                addServiceTitle: "Добавить новую услугу",
+                addServiceSub: "Услуга появится в каталоге клиентов и таблице управления",
+                lblNewSrvTitle: "Название услуги *",
+                placeholderNewSrvTitle: "Например: Монтаж натяжного потолка",
+                lblNewSrvCat: "Категория",
+                lblNewSrvContractor: "Мастер / Бригада",
+                placeholderNewSrvContractor: "Например: Бригада «Профи»",
+                lblNewSrvPrice: "Базовая цена *",
+                lblNewSrvPreset: "Иллюстрация услуги",
+                lblNewSrvUpload: "Своё фото",
+                btnAddSrvLabel: "Добавить",
+                manageServicesHeading: "Список услуг и быстрое редактирование цен",
+                manageServicesHint: "Сохраняется в localStorage",
+                thSrvName: "Услуга",
+                thSrvCat: "Категория",
+                thSrvMaster: "Исполнитель",
+                thSrvUnit: "Ед.",
+                thSrvPrice: "Цена",
+                thSrvActions: "Действие",
+                btnSavePrice: "Сохранить",
+                btnDeleteSrv: "Удалить",
+                defaultNewContractor: "Бригада «Мастер»",
+                defaultNewUnit: "услуга",
+                defaultNewTime: "1–3 дня",
+                defaultNewDesc: "Профессиональное выполнение строительных и ремонтных работ с гарантией качества.",
+                defaultNewIncluded: [
+                    "Осмотр объекта и расчёт объёма работ",
+                    "Качественное выполнение с соблюдением норм",
+                    "Уборка рабочего места после завершения"
+                ]
+            },
+            uz: {
+                htmlLang: "uz",
+                pageTitle: "QurilishMaster — Ishonchli ustalar va qurilish xizmatlari",
+                brandFirst: "Qurilish",
+                brandSecond: "Master",
+                brandSubtitle: "Ustalar bozori",
+                navServices: "Xizmatlar",
+                navHow: "Qanday ishlaydi",
+                adminBtnLabel: "Admin panel",
+                adminCatalogBtnLabel: "Katalog",
+                mobileLangLabel: "Til",
+                cartBtnLabel: "Savat",
+                searchPlaceholder: "Xizmat yoki usta qidirish...",
+                heroSearchPlaceholder: "Xizmat yoki usta qidirish (santexnika, tom, kafel)...",
+                heroSearchBtn: "Topish",
+                heroBadge: "Tajribali va tekshirilgan ustalar • 2 yilgacha sifat kafolati",
+                heroTitleMain: "Har qanday qurilish ishlari uchun",
+                heroTitleAccent: "ishonchli ustalarni toping",
+                heroSubtitle: "Kvartirani ta'mirlash, santexnika, elektr ishlari, tom yopish va pardozlash. Shaffof narxlar va qulay onlayn buyurtma.",
+                stats: [
+                    { value: "1 200+", label: "Tekshirilgan ustalar" },
+                    { value: "18 ming+", label: "Bajarilgan ishlar" },
+                    { value: "24/7", label: "Onlayn buyurtmalar" },
+                    { value: "100%", label: "Sifat kafolati" }
+                ],
+                categories: {
+                    all: "Barchasi",
+                    renovation: "Ta'mirlash",
+                    plumbing: "Santexnika",
+                    electrical: "Elektr ishlari",
+                    roofing: "Tom yopish",
+                    painting: "Pardozlash",
+                    masonry: "Kafel va beton"
+                },
+                catalogEyebrow: "Xizmatlar",
+                catalogTitle: "Qurilish xizmatlari katalogi",
+                catalogSubtitle: "Kerakli xizmatni tanlang, hajmini belgilang va savatga qo'shing",
+                showingLabel: "Topildi:",
+                emptyTitle: "Xizmat topilmadi",
+                emptySubtitle: "Qidiruv so'zini o'zgartirib ko'ring yoki boshqa kategoriyani tanlang.",
+                resetFiltersBtn: "Barcha xizmatlarni ko'rsatish",
+                estTimeLabel: "Muddat:",
+                startingAtLabel: "Narxi",
+                btnDetails: "Batafsil",
+                btnAddCart: "Savatga",
+                modalIncludedTitle: "Xizmat ichiga kiradi:",
+                modalQtyTitle: "Hajm / Miqdorni tanlang",
+                modalEstTotal: "Taxminiy summa",
+                howEyebrow: "Oddiy jarayon",
+                howTitle: "QurilishMaster qanday ishlaydi?",
+                howSubtitle: "Ishonchli ustalarni uchta oson qadamda buyurtma qiling",
+                steps: [
+                    {
+                        num: "1",
+                        bg: "bg-amber-500 text-slate-950 shadow-amber-500/20",
+                        title: "Xizmatni tanlang",
+                        desc: "Katalogdan kerakli xizmatni toping, ish hajmini ko'rsating va savatga qo'shing."
+                    },
+                    {
+                        num: "2",
+                        bg: "bg-slate-900 text-amber-400",
+                        title: "Buyurtma bering",
+                        desc: "Savat orqali buyurtmani rasmiylashtiring. Usta siz bilan bog'lanib, vaqt va tafsilotlarni kelishadi."
+                    },
+                    {
+                        num: "3",
+                        bg: "bg-orange-600 text-white shadow-orange-500/20",
+                        title: "Ishni qabul qiling",
+                        desc: "Ish sifatini tekshirib, qabul qilganingizdan so'ng to'lovni amalga oshirasiz."
+                    }
+                ],
+                footerDesc: "Har qanday uy va ofis loyihalari uchun tekshirilgan quruvchilar, santexniklar va elektriklarni topish platformasi.",
+                footerNavTitle: "Platforma",
+                footerContactTitle: "Aloqa",
+                footerPhone: "+998 (71) 200-45-45",
+                footerEmail: "info@qurilishmaster.uz",
+                footerHours: "Har kuni: 08:00 – 21:00",
+                footerCopy: "© 2026 QurilishMaster. Barcha huquqlar himoyalangan.",
+                footerPrivacy: "Maxfiylik siyosati",
+                footerTerms: "Foydalanish shartlari",
+                cartTitle: "Sizning savatingiz",
+                cartEmptyTitle: "Savatingiz bo'sh",
+                cartEmptySubtitle: "Buyurtma berish uchun katalogdan kerakli xizmatlarni qo'shing.",
+                formTitle: "Buyurtma va manzil ma'lumotlari",
+                labelName: "Ismingiz *",
+                placeholderName: "Masalan: Sardor Alimov",
+                labelPhone: "Telefon raqamingiz *",
+                placeholderPhone: "+998 (90) 123-45-67",
+                labelAddress: "Manzil *",
+                placeholderAddress: "Ko'cha, uy, xonadon",
+                labelDate: "Qulay sana",
+                subtotalLabel: "Oraliq jami",
+                feeLabel: "Xizmat haqi (5%)",
+                totalLabel: "Jami summa",
+                submitOrderLabel: "Buyurtma berish",
+                cartDisclaimer: "Oldindan to'lov yo'q. To'lov ishni qabul qilganingizdan so'ng amalga oshiriladi.",
+                successTitle: "Buyurtmangiz qabul qilindi!",
+                successText: (name, ref) => `${name}, buyurtma raqamingiz: ${ref}. Buyurtma tizimga saqlandi va admin panelda ko'rinadi.`,
+                newOrderBtn: "Katalogga qaytish",
+                openAdminFromSuccessBtn: "Admin panelni ochish",
+                toastAdded: (title) => `"${title}" savatga qo'shildi`,
+                toastOrderCreated: (ref) => `${ref} buyurtma admin panelga qo'shildi`,
+                toastStatusUpdated: (ref, statusLabel) => `${ref} holati: "${statusLabel}"`,
+                toastOrderDeleted: (ref) => `${ref} buyurtma o'chirildi`,
+                toastOrdersCleared: "Barcha buyurtmalar tozalandi",
+                toastDemoReset: "Demo ma'lumotlar tiklandi",
+                toastPriceUpdated: (title) => `"${title}" narxi yangilandi`,
+                toastServiceAdded: (title) => `"${title}" xizmati qo'shildi`,
+                toastServiceDeleted: (title) => `"${title}" xizmati o'chirildi`,
+                toastOrderPhotoUpdated: (ref) => `${ref} buyurtma rasmi yangilandi`,
+                refPrefix: "QM-",
+                // Admin strings
+                adminBadgeText: "Buyurtmalar va katalog boshqaruvi",
+                adminTitle: "Administrator paneli",
+                adminSubtitle: "Barcha buyurtmalarni ko'ring, holatini o'zgartiring va xizmatlar narxini boshqaring",
+                adminResetDemoLabel: "Demo ma'lumotlarni tiklash",
+                adminBackLabel: "Katalogga qaytish",
+                kpiTotalOrders: "Jami buyurtmalar",
+                kpiActiveOrders: "Yangi va jarayonda",
+                kpiRevenue: "Buyurtmalar summasi",
+                kpiServicesCount: "Katalogdagi xizmatlar",
+                tabOrdersLabel: "Buyurtmalar",
+                tabServicesLabel: "Xizmatlar va narxlar",
+                orderStatuses: {
+                    all: "Barchasi",
+                    new: "Yangi",
+                    in_progress: "Jarayonda",
+                    completed: "Bajarildi",
+                    cancelled: "Bekor qilingan"
+                },
+                orderSearchPlaceholder: "Raqam, ism, telefon yoki manzil bo'yicha qidirish...",
+                adminClearOrdersLabel: "Barini tozalash",
+                thOrderId: "№ Buyurtma",
+                thOrderClient: "Mijoz va aloqa",
+                thOrderItems: "Xizmatlar",
+                thOrderDate: "Sana",
+                thOrderTotal: "Summa",
+                thOrderStatus: "Holat",
+                thOrderActions: "Amallar",
+                btnDetailsOrder: "Tafsilot",
+                btnDeleteOrder: "O'chirish",
+                adminOrdersEmptyTitle: "Buyurtmalar topilmadi",
+                adminOrdersEmptySub: "Boshqa holatni tanlang yoki qidiruv so'zini o'zgartiring.",
+                modalOrderTitle: "Buyurtma tafsilotlari",
+                modalOrderClient: "Mijoz",
+                modalOrderPhone: "Telefon",
+                modalOrderAddress: "Manzil",
+                modalOrderDate: "Sana",
+                modalOrderCreated: "Yaratilgan",
+                modalOrderPositions: "Buyurtma tarkibi",
+                modalOrderSubtotal: "Oraliq jami",
+                modalOrderFee: "Xizmat haqi (5%)",
+                modalOrderTotal: "Jami",
+                modalOrderPhotoTitle: "Buyurtma rasmi",
+                modalOrderChoosePreset: "Tayyor sahnalar:",
+                modalOrderUploadBtn: "Fayl yuklash",
+                modalCloseBtn: "Yopish",
+                addServiceTitle: "Yangi xizmat qo'shish",
+                addServiceSub: "Yangi xizmat katalogda va jadvalda darhol paydo bo'ladi",
+                lblNewSrvTitle: "Xizmat nomi *",
+                placeholderNewSrvTitle: "Masalan: Gipsokarton shift",
+                lblNewSrvCat: "Kategoriya",
+                lblNewSrvContractor: "Usta / Brigada",
+                placeholderNewSrvContractor: "Masalan: Ustalar Jamoasi",
+                lblNewSrvPrice: "Boshlang'ich narx *",
+                lblNewSrvPreset: "Xizmat rasmi",
+                lblNewSrvUpload: "Rasm yuklash",
+                btnAddSrvLabel: "Qo'shish",
+                manageServicesHeading: "Xizmatlar ro'yxati va narxlarni tahrirlash",
+                manageServicesHint: "localStorage da saqlanadi",
+                thSrvName: "Xizmat",
+                thSrvCat: "Kategoriya",
+                thSrvMaster: "Usta",
+                thSrvUnit: "Birlik",
+                thSrvPrice: "Narx",
+                thSrvActions: "Amal",
+                btnSavePrice: "Saqlash",
+                btnDeleteSrv: "O'chirish",
+                defaultNewContractor: "Ustalar Brigadasi",
+                defaultNewUnit: "xizmat",
+                defaultNewTime: "1–3 kun",
+                defaultNewDesc: "Sifat kafolati bilan bajariladigan professional qurilish va ta'mirlash xizmati.",
+                defaultNewIncluded: [
+                    "Obyektni ko'zdan kechirish va hajmni hisoblash",
+                    "Standartlarga muvofiq sifatli bajarish",
+                    "Ish yakunida hududni tozalash"
+                ]
+            },
+            en: {
+                htmlLang: "en",
+                pageTitle: "BuildMaster — Hire Verified Builders & Contractors",
+                brandFirst: "Build",
+                brandSecond: "Master",
+                brandSubtitle: "Verified Pros",
+                navServices: "Services",
+                navHow: "How It Works",
+                adminBtnLabel: "Admin Panel",
+                adminCatalogBtnLabel: "Catalog",
+                mobileLangLabel: "Language",
+                cartBtnLabel: "Cart",
+                searchPlaceholder: "Search services or contractors...",
+                heroSearchPlaceholder: "What do you need built or repaired? (e.g., Roofing, Plumbing)...",
+                heroSearchBtn: "Find Pros",
+                heroBadge: "Licensed & Insured Pros • Up to 2-Year Workmanship Warranty",
+                heroTitleMain: "Hire Verified Builders & Contractors",
+                heroTitleAccent: "for Every Project",
+                heroSubtitle: "From quick plumbing repairs and electrical upgrades to full interior renovations and roofing. Transparent pricing, instant estimates, and easy booking.",
+                stats: [
+                    { value: "1,200+", label: "Verified Contractors" },
+                    { value: "18k+", label: "Completed Jobs" },
+                    { value: "24/7", label: "Instant Booking" },
+                    { value: "100%", label: "Workmanship Warranty" }
+                ],
+                categories: {
+                    all: "All",
+                    renovation: "Interior Renovation",
+                    plumbing: "Plumbing",
+                    electrical: "Electrical Work",
+                    roofing: "Roofing",
+                    painting: "Painting & Finishing",
+                    masonry: "Tile & Concrete"
+                },
+                catalogEyebrow: "Catalog",
+                catalogTitle: "Construction Services Catalog",
+                catalogSubtitle: "Browse specialists, review included work, and add services to your booking cart",
+                showingLabel: "Showing:",
+                emptyTitle: "No matching services found",
+                emptySubtitle: "Try adjusting your search keywords or selecting a different category.",
+                resetFiltersBtn: "Reset All Filters",
+                estTimeLabel: "Est. time:",
+                startingAtLabel: "Starting at",
+                btnDetails: "View Details",
+                btnAddCart: "Add to Cart",
+                modalIncludedTitle: "What's Included:",
+                modalQtyTitle: "Select Volume / Quantity",
+                modalEstTotal: "Estimated Service Cost",
+                howEyebrow: "Simple Process",
+                howTitle: "How BuildMaster Works",
+                howSubtitle: "Book trusted builders in three effortless steps",
+                steps: [
+                    {
+                        num: "1",
+                        bg: "bg-amber-500 text-slate-950 shadow-amber-500/20",
+                        title: "Choose Your Service",
+                        desc: "Filter by trade, review included scope of work, and select the exact square footage or quantity you need."
+                    },
+                    {
+                        num: "2",
+                        bg: "bg-slate-900 text-amber-400",
+                        title: "Confirm & Schedule",
+                        desc: "Submit your booking request through the cart. Your assigned contractor confirms the final scope and arrival time."
+                    },
+                    {
+                        num: "3",
+                        bg: "bg-orange-600 text-white shadow-orange-500/20",
+                        title: "Inspect & Pay Securely",
+                        desc: "Inspect the completed construction or repair work and pay only once you are satisfied with the result."
+                    }
+                ],
+                footerDesc: "The modern platform to discover, compare, and book verified builders, licensed contractors, and skilled pros for every project.",
+                footerNavTitle: "Platform",
+                footerContactTitle: "Support",
+                footerPhone: "+1 (800) 555-0199",
+                footerEmail: "support@buildmaster.io",
+                footerHours: "Mon–Sun: 7:00 AM – 9:00 PM",
+                footerCopy: "© 2026 BuildMaster Marketplace. All rights reserved.",
+                footerPrivacy: "Privacy Policy",
+                footerTerms: "Terms of Service",
+                cartTitle: "Your Booking Cart",
+                cartEmptyTitle: "Your cart is empty",
+                cartEmptySubtitle: "Add construction or repair services from the catalog to build your booking.",
+                formTitle: "Project & Contact Details",
+                labelName: "Full Name *",
+                placeholderName: "e.g., Alex Johnson",
+                labelPhone: "Phone Number *",
+                placeholderPhone: "+1 (555) 234-5678",
+                labelAddress: "Project Address *",
+                placeholderAddress: "Street address, Apt/Suite, City",
+                labelDate: "Preferred Start Date",
+                subtotalLabel: "Subtotal",
+                feeLabel: "Service & Protection Fee (5%)",
+                totalLabel: "Estimated Total",
+                submitOrderLabel: "Submit Booking Request",
+                cartDisclaimer: "No upfront charge. Pay only after job completion & inspection.",
+                successTitle: "Booking Request Sent!",
+                successText: (name, ref) => `Thank you, ${name}! Your booking reference is ${ref}. The order is saved and visible in the Admin Panel.`,
+                newOrderBtn: "Continue Browsing",
+                openAdminFromSuccessBtn: "Open Admin Panel",
+                toastAdded: (title) => `Added "${title}" to cart`,
+                toastOrderCreated: (ref) => `Order ${ref} added to Admin Panel`,
+                toastStatusUpdated: (ref, statusLabel) => `Order ${ref} status: "${statusLabel}"`,
+                toastOrderDeleted: (ref) => `Order ${ref} deleted`,
+                toastOrdersCleared: "All orders cleared",
+                toastDemoReset: "Demo data restored",
+                toastPriceUpdated: (title) => `Price updated for "${title}"`,
+                toastServiceAdded: (title) => `"${title}" added to catalog`,
+                toastServiceDeleted: (title) => `"${title}" removed`,
+                toastOrderPhotoUpdated: (ref) => `Order ${ref} image updated`,
+                refPrefix: "BM-",
+                // Admin strings
+                adminBadgeText: "Orders & Catalog Operations",
+                adminTitle: "Admin Dashboard",
+                adminSubtitle: "Monitor incoming requests, update order statuses, and manage catalog services",
+                adminResetDemoLabel: "Reset Demo Data",
+                adminBackLabel: "Back to Catalog",
+                kpiTotalOrders: "Total Orders",
+                kpiActiveOrders: "New & In Progress",
+                kpiRevenue: "Total Order Volume",
+                kpiServicesCount: "Catalog Services",
+                tabOrdersLabel: "Orders",
+                tabServicesLabel: "Services & Prices",
+                orderStatuses: {
+                    all: "All",
+                    new: "New",
+                    in_progress: "In Progress",
+                    completed: "Completed",
+                    cancelled: "Cancelled"
+                },
+                orderSearchPlaceholder: "Search by order #, name, phone, address...",
+                adminClearOrdersLabel: "Clear All",
+                thOrderId: "Order #",
+                thOrderClient: "Client & Contact",
+                thOrderItems: "Services",
+                thOrderDate: "Date",
+                thOrderTotal: "Total",
+                thOrderStatus: "Status",
+                thOrderActions: "Actions",
+                btnDetailsOrder: "Details",
+                btnDeleteOrder: "Delete",
+                adminOrdersEmptyTitle: "No orders found",
+                adminOrdersEmptySub: "Try selecting a different status filter or adjusting your search.",
+                modalOrderTitle: "Order Details",
+                modalOrderClient: "Client",
+                modalOrderPhone: "Phone",
+                modalOrderAddress: "Project Address",
+                modalOrderDate: "Preferred Date",
+                modalOrderCreated: "Created At",
+                modalOrderPositions: "Order Items",
+                modalOrderSubtotal: "Subtotal",
+                modalOrderFee: "Service Fee (5%)",
+                modalOrderTotal: "Total",
+                modalOrderPhotoTitle: "Order Preview & Image",
+                modalOrderChoosePreset: "Presets:",
+                modalOrderUploadBtn: "Upload Photo",
+                modalCloseBtn: "Close",
+                addServiceTitle: "Add New Service",
+                addServiceSub: "New services immediately appear in the catalog and save in localStorage",
+                lblNewSrvTitle: "Service Title *",
+                placeholderNewSrvTitle: "e.g., Recessed Ceiling Lighting",
+                lblNewSrvCat: "Category",
+                lblNewSrvContractor: "Contractor / Team",
+                placeholderNewSrvContractor: "e.g., ProBuild Crew",
+                lblNewSrvPrice: "Base Price *",
+                lblNewSrvPreset: "Service Illustration",
+                lblNewSrvUpload: "Upload Photo",
+                btnAddSrvLabel: "Add Service",
+                manageServicesHeading: "Services & Quick Price Editor",
+        // Generate rich SVG data-URL illustrations for construction services and orders
+        function generateSceneDataUrl(themeKey, labelText = "") {
+            const palettes = {
+                renovation: { c1: "#0f766e", c2: "#10b981", accent: "#fef3c7", badge: "INTERIOR" },
+                plumbing: { c1: "#0369a1", c2: "#06b6d4", accent: "#e0f2fe", badge: "PLUMBING" },
+                electrical: { c1: "#1d4ed8", c2: "#4f46e5", accent: "#fde68a", badge: "ELECTRIC" },
+                roofing: { c1: "#b45309", c2: "#ea580c", accent: "#ffedd5", badge: "ROOFING" },
+                painting: { c1: "#be185d", c2: "#ec4899", accent: "#fce7f3", badge: "FINISHING" },
+                masonry: { c1: "#92400e", c2: "#f59e0b", accent: "#fef9c3", badge: "TILE & STONE" }
+            };
+            const p = palettes[themeKey] || palettes.renovation;
+            const safeLabel = String(labelText || p.badge).slice(0, 14).replace(/[<>&"]/g, "");
+
+            const shapes = {
+                renovation: `<rect x="46" y="42" width="128" height="72" rx="10" fill="${p.accent}" fill-opacity="0.22" stroke="${p.accent}" stroke-width="2.5"/><path d="M62 114V74l48-24 48 24v40" fill="none" stroke="${p.accent}" stroke-width="3" stroke-linejoin="round"/><rect x="98" y="84" width="24" height="30" rx="3" fill="${p.accent}" fill-opacity="0.45"/>`,
+                plumbing: `<path d="M56 112V76a22 22 0 0 1 22-22h28" fill="none" stroke="${p.accent}" stroke-width="8" stroke-linecap="round"/><path d="M106 54v14" fill="none" stroke="${p.accent}" stroke-width="6" stroke-linecap="round"/><circle cx="106" cy="82" r="5" fill="${p.accent}"/><circle cx="106" cy="98" r="3.5" fill="${p.accent}" fill-opacity="0.7"/>`,
+                electrical: `<path d="M118 32L74 86h32l-4 38 44-54h-32l4-38z" fill="${p.accent}" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/><circle cx="52" cy="48" r="5" fill="#fbbf24" fill-opacity="0.8"/><circle cx="168" cy="108" r="6" fill="#fbbf24" fill-opacity="0.7"/>`,
+                roofing: `<path d="M36 96L110 38l74 58" fill="none" stroke="${p.accent}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 96h108v24H56z" fill="${p.accent}" fill-opacity="0.28"/><path d="M76 96v24M104 96v24M132 96v24" stroke="${p.accent}" stroke-width="2.5"/>`,
+                painting: `<rect x="64" y="34" width="84" height="30" rx="7" fill="${p.accent}" stroke="#ffffff" stroke-width="2"/><path d="M148 49h16v28h-58v16" fill="none" stroke="${p.accent}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="94" width="16" height="30" rx="4" fill="#ffffff" fill-opacity="0.9"/>`,
+                masonry: `<g stroke="${p.accent}" stroke-width="2.5" fill="${p.accent}" fill-opacity="0.22"><rect x="52" y="38" width="54" height="34" rx="5"/><rect x="112" y="38" width="56" height="34" rx="5"/><rect x="52" y="78" width="76" height="38" rx="5"/><rect x="134" y="78" width="34" height="38" rx="5"/></g>`
+            };
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="148" viewBox="0 0 220 148"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${p.c1}"/><stop offset="100%" stop-color="${p.c2}"/></linearGradient></defs><rect width="220" height="148" rx="16" fill="url(#g)"/><circle cx="192" cy="24" r="44" fill="#ffffff" fill-opacity="0.08"/>${shapes[themeKey] || shapes.renovation}<rect x="14" y="120" width="92" height="18" rx="6" fill="#0f172a" fill-opacity="0.45"/><text x="22" y="133" font-family="Inter,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#ffffff" letter-spacing="0.6">${safeLabel}</text></svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        function getServiceImageUrl(service, lang = currentLang) {
+            if (service && typeof service.imageUrl === "string" && service.imageUrl.length > 0) {
+                return service.imageUrl;
+            }
+            const loc = (service && (service[lang] || service.ru)) || {};
+            const themeKey = (service && service.categoryId) || "renovation";
+            return generateSceneDataUrl(themeKey, loc.title || themeKey);
+        }
+
+        // Default Services Catalog
+        function createDefaultServices() {
+            return [
+                {
+                    id: 1,
+                    categoryId: "renovation",
+                    step: 10,
+                    defaultQty: 20,
+                    icon: "home",
+                    gradient: "from-emerald-100/90 to-teal-100/90 text-emerald-700",
+                    imageUrl: generateSceneDataUrl("renovation", "RENOVATION"),
+                    prices: { ru: 4500, uz: 250000, en: 45 },
+                    ru: {
+                        title: "Капитальный ремонт под ключ",
+                        contractor: "Бригада «УютСтрой»",
+                        unit: "м²",
+                        completionTime: "2–4 недели",
+                        description: "Комплексный ремонт квартир, комнат и домов под ключ. Выравнивание стен, укладка пола, монтаж потолков и чистовая отделка с гарантией.",
+                        included: [
+                            "Бесплатный лазерный замер и смета",
+                            "Демонтаж и вывоз строительного мусора",
+                            "Черновая и чистовая отделка всех поверхностей",
+                            "Финишная уборка и сдача объекта"
+                        ]
+                    },
+                    uz: {
+                        title: "Kvartirani to'liq ta'mirlash",
+                        contractor: "Akmal Qurilish Brigadasi",
+                        unit: "m²",
+                        completionTime: "2–4 hafta",
+                        description: "Kvartira va uylarni kalit topshirish sharti bilan sifatli ta'mirlash. Devorlarni tekislash, pol qoplamalarini yotqizish va shift ishlari.",
+                        included: [
+                            "Bepul o'lchov va smeta tuzish",
+                            "Eski qoplamalarni demontaj qilish",
+                            "Sifatli pardozlash va pol ishlari",
+                            "Ish yakunida tozalash va topshirish"
+                        ]
+                    },
+                    en: {
+                        title: "Full Interior Renovation",
+                        contractor: "Apex Interior Pros",
+                        unit: "sq ft",
+                        completionTime: "2–4 weeks",
+                        description: "Comprehensive interior remodeling for living rooms, bedrooms, kitchens, and basements including flooring, drywall, trim work, and turnkey finishing.",
+                        included: [
+                            "On-site laser measurement & detailed plan",
+                            "Demolition and safe debris disposal",
+                            "Flooring, drywall, and custom trim installation",
+                            "Final walkthrough and post-renovation clean"
+                        ]
+                    }
+                },
+                {
+                    id: 2,
+                    categoryId: "plumbing",
+                    step: 1,
+                    defaultQty: 1,
+                    icon: "droplets",
+                    gradient: "from-sky-100/90 to-cyan-100/90 text-sky-700",
+                    imageUrl: generateSceneDataUrl("plumbing", "PLUMBING"),
+                    prices: { ru: 2500, uz: 150000, en: 180 },
+                    ru: {
+                        title: "Сантехника и разводка труб",
+                        contractor: "Сергей Волков",
+                        unit: "услуга",
+                        completionTime: "2–5 часов",
+                        description: "Монтаж и подключение смесителей, раковин, унитазов, ванн и душевых кабин. Замена труб и устранение протечек с проверкой давления.",
+                        included: [
+                            "Диагностика системы и поиск протечек",
+                            "Демонтаж старого оборудования",
+                            "Установка и герметизация новых приборов",
+                            "Проверка под давлением и гарантия 1 год"
+                        ]
+                    },
+                    uz: {
+                        title: "Santexnika o'rnatish va ta'mirlash",
+                        contractor: "Sardor Santexnik",
+                        unit: "xizmat",
+                        completionTime: "2–5 soat",
+                        description: "Kran, rakovina, unitaz, dush kabinasi va quvurlarni o'rnatish hamda ta'mirlash. Sizib chiqishlarni tezkor bartaraf etish.",
+                        included: [
+                            "Muammoni diagnostika qilish",
+                            "Eski uskunalarni yechish",
+                            "Yangi santexnika jihozlarini o'rnatish",
+                            "Bosim ostida tekshirish va kafolat"
+                        ]
+                    },
+                    en: {
+                        title: "Plumbing & Pipe Upgrade",
+                        contractor: "FlowRight Plumbing Co.",
+                        unit: "service",
+                        completionTime: "2–5 hours",
+                        description: "Fast, reliable plumbing installations and leak repairs. From faucets, sinks, and water heaters to full copper or PEX repiping.",
+                        included: [
+                            "Full diagnostic & leak detection inspection",
+                            "Removal of old fixtures and valves",
+                            "Installation & watertight sealing of hardware",
+                            "Pressure testing and 1-year warranty"
+                        ]
+                    }
+                },
+                {
+                    id: 3,
+                    categoryId: "electrical",
+                    step: 1,
+                    defaultQty: 1,
+                    icon: "zap",
+                    gradient: "from-blue-100/90 to-indigo-100/90 text-blue-700",
+                    imageUrl: generateSceneDataUrl("electrical", "ELECTRICAL"),
+                    prices: { ru: 3000, uz: 120000, en: 220 },
+                    ru: {
+                        title: "Электромонтаж и сборка щитов",
+                        contractor: "Бригада «ВольтПро»",
+                        unit: "услуга",
+                        completionTime: "3–6 часов",
+                        description: "Полная или частичная замена проводки, сборка и маркировка электрощитов, установка розеток, выключателей и освещения по нормам ПУЭ.",
+                        included: [
+                            "Расчёт нагрузки и диагностика сети",
+                            "Аккуратная прокладка кабеля и монтаж щита",
+                            "Проверка УЗО и автоматов защиты",
+                            "Тестирование цепи под нагрузкой"
+                        ]
+                    },
+                    uz: {
+                        title: "Elektr montaj va shit yig'ish",
+                        contractor: "ElektrPro Jamoasi",
+                        unit: "xizmat",
+                        completionTime: "3–6 soat",
+                        description: "Xonadon va ofislarda elektr simlarini yangilash, avtomat shitlarni yig'ish, rozetka, viklyuchatel va lyustralarni xavfsiz o'rnatish.",
+                        included: [
+                            "Yuklamani hisoblash va xavfsizlik tekshiruvi",
+                            "Simlarni tartibli tortish va ulash",
+                            "Rozetka va yoritkichlarni o'rnatish",
+                            "Tizimni to'liq sinovdan o'tkazish"
+                        ]
+                    },
+                    en: {
+                        title: "Electrical Wiring & Panels",
+                        contractor: "VoltCraft Electricians",
+                        unit: "service",
+                        completionTime: "3–6 hours",
+                        description: "Code-compliant residential electrical work including breaker panel upgrades, dedicated EV charger circuits, lighting, and outlets.",
+                        included: [
+                            "Safety load calculation & circuit inspection",
+                            "Clean wiring with labeled breakers",
+                            "GFCI/AFCI protection testing",
+                            "Permit-ready compliance documentation"
+                        ]
+                    }
+                },
+                {
+                    id: 4,
+                    categoryId: "roofing",
+                    step: 10,
+                    defaultQty: 50,
+                    icon: "triangle",
+                    gradient: "from-orange-100/90 to-red-100/90 text-red-700",
+                    imageUrl: generateSceneDataUrl("roofing", "ROOFING"),
+                    prices: { ru: 1800, uz: 95000, en: 8 },
+                    ru: {
+                        title: "Кровельные работы и ремонт",
+                        contractor: "Бригада «КрышаПро»",
+                        unit: "м²",
+                        completionTime: "1–3 дня",
+                        description: "Монтаж и ремонт кровли из металлочерепицы, профнастила и мягкой черепицы. Установка водостоков и защита от протечек.",
+                        included: [
+                            "Осмотр и расчёт кровельного пирога",
+                            "Монтаж гидроизоляции и обрешётки",
+                            "Укладка кровельного покрытия",
+                            "Герметизация примыканий и уборка"
+                        ]
+                    },
+                    uz: {
+                        title: "Tom yopish va ta'mirlash",
+                        contractor: "Bahodir Tom Ustasi",
+                        unit: "m²",
+                        completionTime: "1–3 kun",
+                        description: "Profnastil, metallocherepitsa va yumshoq tom yopish ishlari. Chakkadan o'tuvchi eski tomlarni ta'mirlash va tarnov o'rnatish.",
+                        included: [
+                            "Tom karkasini ko'zdan kechirish",
+                            "Gidroizolyatsiya qatlamini yotqizish",
+                            "Tom qoplamasini mustahkam o'rnatish",
+                            "Chetki qismlar va tarnovlarni yopish"
+                        ]
+                    },
+                    en: {
+                        title: "Roof Repair & Replacement",
+                        contractor: "Summit Roofing Group",
+                        unit: "sq ft",
+                        completionTime: "1–3 days",
+                        description: "Weatherproof roof repairs and full shingle or metal roof installations. Protect your home from leaks, storm damage, and wear.",
+                        included: [
+                            "Roof inspection & moisture check",
+                            "Underlayment and flashing replacement",
+                            "High-wind architectural shingle installation",
+                            "Magnetic nail sweep and gutter cleanup"
+                        ]
+                    }
+                },
+                {
+                    id: 5,
+                    categoryId: "painting",
+                    step: 10,
+                    defaultQty: 30,
+                    icon: "paint-roller",
+                    gradient: "from-rose-100/90 to-pink-100/90 text-rose-700",
+                    imageUrl: generateSceneDataUrl("painting", "PAINTING"),
+                    prices: { ru: 650, uz: 45000, en: 3.5 },
+                    ru: {
+                        title: "Покраска стен и поклейка обоев",
+                        contractor: "Ольга Морозова",
+                        unit: "м²",
+                        completionTime: "1–3 дня",
+                        description: "Аккуратная покраска стен и потолков, поклейка флизелиновых и виниловых обоев с подгоном рисунка и идеальными стыками.",
+                        included: [
+                            "Защита мебели и полов плёнкой",
+                            "Грунтование и мелкая шпаклёвка стен",
+                            "Покраска в 2 слоя или оклейка обоями",
+                            "Чистая сдача рабочего места"
+                        ]
+                    },
+                    uz: {
+                        title: "Devor bo'yash va oboy yopishtirish",
+                        contractor: "Jamshid Pardozchi",
+                        unit: "m²",
+                        completionTime: "1–3 kun",
+                        description: "Devor va shiftlarni sifatli bo'yash, zamonaviy oboylarni choklarini sezdirmasdan yopishtirish va yuzani tayyorlash.",
+                        included: [
+                            "Mebel va pollarni plyonka bilan himoyalash",
+                            "Devorlarni gruntovka qilish",
+                            "Bo'yoqni 2 qatlam surish yoki oboy yopishtirish",
+                            "Ish joyini tozalab topshirish"
+                        ]
+                    },
+                    en: {
+                        title: "Interior Painting & Finishing",
+                        contractor: "TrueCoat Painters",
+                        unit: "sq ft",
+                        completionTime: "1–3 days",
+                        description: "Crisp, streak-free interior painting for walls, ceilings, doors, and baseboards using premium low-VOC paints.",
+                        included: [
+                            "Furniture masking and floor protection",
+                            "Minor drywall patching, sanding & priming",
+                            "Two smooth coats of premium low-VOC paint",
+                            "Touch-ups and final homeowner inspection"
+                        ]
+                    }
+                },
+                {
+                    id: 6,
+                    categoryId: "masonry",
+                    step: 5,
+                    defaultQty: 15,
+                    icon: "grid-3x3",
+                    gradient: "from-amber-100/90 to-yellow-100/90 text-amber-800",
+                    imageUrl: generateSceneDataUrl("masonry", "TILE & STONE"),
+                    prices: { ru: 1500, uz: 85000, en: 16 },
+                    ru: {
+                        title: "Укладка плитки и керамогранита",
+                        contractor: "Алексей Смирнов",
+                        unit: "м²",
+                        completionTime: "2–5 дней",
+                        description: "Профессиональная укладка керамической плитки и керамогранита на пол и стены по лазерному уровню с затиркой швов.",
+                        included: [
+                            "Подготовка и гидроизоляция основания",
+                            "Лазерная разметка и подрезка углов",
+                            "Укладка с использованием системы СВП",
+                            "Затирка швов и уборка помещения"
+                        ]
+                    },
+                    uz: {
+                        title: "Kafel va keramik plitka terish",
+                        contractor: "Rustam Kafel Ustasi",
+                        unit: "m²",
+                        completionTime: "2–5 kun",
+                        description: "Hammom, oshxona va koridorlar uchun kafel hamda keramogranit plitkalarni lazer darajasida ideal tekis terish.",
+                        included: [
+                            "Yuzani tekislash va gidroizolyatsiya",
+                            "Lazer yordamida aniq razmetka",
+                            "Plitkani SVP tizimi bilan terish",
+                            "Choklarni sifatli zatirka qilish"
+                        ]
+                    },
+                    en: {
+                        title: "Masonry, Tile & Concrete Work",
+                        contractor: "SolidStone Builders",
+                        unit: "sq ft",
+                        completionTime: "2–5 days",
+                        description: "Durable tile, brick, stone masonry, and poured concrete work built with laser alignment and weather-resistant sealing.",
+                        included: [
+                            "Sub-base preparation & waterproofing",
+                            "Laser-aligned layout & reinforcement",
+                            "Precision tile or concrete installation",
+                            "Grout sealing and complete site cleanup"
+                        ]
+                    }
+                },
+                {
+                    id: 7,
+                    categoryId: "renovation",
+                    step: 10,
+                    defaultQty: 20,
+                    icon: "layers",
+                    gradient: "from-teal-100/90 to-emerald-100/90 text-teal-700",
+                    imageUrl: generateSceneDataUrl("renovation", "DRYWALL"),
+                    prices: { ru: 1200, uz: 65000, en: 18 },
+                    ru: {
+                        title: "Монтаж гипсокартона и потолков",
+                        contractor: "Дмитрий Орлов",
+                        unit: "м²",
+                        completionTime: "1–3 дня",
+                        description: "Сборка перегородок, многоуровневых потолков, коробов для коммуникаций и ниш из гипсокартона с шумоизоляцией.",
+                        included: [
+                            "Разметка и сборка металлического каркаса",
+                            "Укладка шумоизоляции (по запросу)",
+                            "Обшивка листами ГКЛ в 1–2 слоя",
+                            "Армирование стыков и шпаклёвка"
+                        ]
+                    },
+                    uz: {
+                        title: "Gipsokarton va shift ishlari",
+                        contractor: "Otabek Master",
+                        unit: "m²",
+                        completionTime: "1–3 kun",
+                        description: "Gipsokartondan xona ajratuvchi devorlar, ko'p qavatli shiftlar va dekorativ tokchalarni metall karkasda yig'ish.",
+                        included: [
+                            "Metall karkas o'rnatish",
+                            "Gipsokarton listlarini mahkamlash",
+                            "Choklarni serpyanka bilan yopish",
+                            "Keyingi pardozlashga tayyorlash"
+                        ]
+                    },
+                    en: {
+                        title: "Drywall & Ceiling Installation",
+                        contractor: "Precision Interiors",
+                        unit: "sq ft",
+                        completionTime: "1–3 days",
+                        description: "Custom drywall partitions, multi-level ceilings, and acoustic wall assemblies framed with sturdy metal studs.",
+                        included: [
+                            "Metal framing & laser leveling",
+                            "Optional soundproofing insulation",
+                            "Drywall hanging, taping & mudding",
+                            "Sanding ready for paint finish"
+                        ]
+                    }
+                },
+                {
+                    id: 8,
+                    categoryId: "plumbing",
+                    step: 10,
+                    defaultQty: 25,
+                    icon: "flame",
+                    gradient: "from-violet-100/90 to-purple-100/90 text-violet-700",
+                    imageUrl: generateSceneDataUrl("plumbing", "HEATING"),
+                    prices: { ru: 2200, uz: 110000, en: 24 },
+                    ru: {
+                        title: "Тёплый пол и отопление",
+                        contractor: "ТёплыйДом Сервис",
+                        unit: "м²",
+                        completionTime: "2–4 дня",
+                        description: "Укладка водяного тёплого пола, подключение коллекторов, радиаторов и котлов отопления с полной опрессовкой системы.",
+                        included: [
+                            "Укладка утеплителя и демпферной ленты",
+                            "Монтаж труб контуров тёплого пола",
+                            "Подключение к коллектору и настройка",
+                            "Опрессовка и пробный запуск системы"
+                        ]
+                    },
+                    uz: {
+                        title: "Isitish tizimi va pol isitish",
+                        contractor: "IssiqUy Servis",
+                        unit: "m²",
+                        completionTime: "2–4 kun",
+                        description: "Suvli iliq pol tizimini yotqizish, kollektor va isitish qozonlarini ulash. Qishki mavsumda qulay haroratni ta'minlaymiz.",
+                        included: [
+                            "Issiqlik izolyatsiyasini yotqizish",
+                            "Iliq pol quvurlarini montaj qilish",
+                            "Kollektorga ulash va sozlash",
+                            "Bosim testi va sinov ishga tushirish"
+                        ]
+                    },
+                    en: {
+                        title: "Heating & Radiant Floor Systems",
+                        contractor: "WarmHome Mechanical",
+                        unit: "sq ft",
+                        completionTime: "2–4 days",
+                        description: "Energy-efficient hydronic radiant floor heating, manifold hookups, and boiler connections tested for leak-free winter comfort.",
+                        included: [
+                            "Thermal insulation & vapor barrier prep",
+                            "PEX radiant tubing layout & fastening",
+                            "Manifold connection & zone balancing",
+                            "Pressure test & full system commissioning"
+                        ]
+                    }
+                }
+            ];
+        }
+
+        // Initial Demo Orders (stored in language-neutral structure so totals adapt to RU / UZ / EN)
+        function createDefaultOrders() {
+            const sList = createDefaultServices();
+            const findImg = (sid, fallbackTheme) => {
+                const found = sList.find(s => s.id === sid);
+                return found ? found.imageUrl : generateSceneDataUrl(fallbackTheme);
+            };
+            return [
+                {
+                    id: "SM-10421",
+                    clientName: "Артём Громов",
+                    phone: "+7 (916) 402-18-90",
+                    address: "ул. Ленина, д. 24, кв. 12",
+                    preferredDate: "2026-12-26",
+                    createdAt: "2026-12-22 14:20",
+                    status: "new",
+                    coverImage: findImg(6, "masonry"),
+                    items: [
+                        { serviceId: 6, quantity: 20, imageUrl: findImg(6, "masonry") },
+                        { serviceId: 2, quantity: 1, imageUrl: findImg(2, "plumbing") }
+                    ]
+                },
+                {
+                    id: "SM-10420",
+                    clientName: "Dilnoza Karimova",
+                    phone: "+998 (90) 512-33-44",
+                    address: "Amir Temur ko'chasi, 48-uy",
+                    preferredDate: "2026-12-25",
+                    createdAt: "2026-12-21 17:05",
+                    status: "in_progress",
+                    coverImage: findImg(3, "electrical"),
+                    items: [
+                        { serviceId: 3, quantity: 2, imageUrl: findImg(3, "electrical") }
+                    ]
+                },
+                {
+                    id: "SM-10419",
+                    clientName: "Michael Bennett",
+                    phone: "+1 (555) 890-1122",
+                    address: "742 Evergreen Terrace, Apt 4B",
+                    preferredDate: "2026-12-20",
+                    createdAt: "2026-12-19 10:40",
+                    status: "completed",
+                    coverImage: findImg(5, "painting"),
+                    items: [
+                        { serviceId: 5, quantity: 40, imageUrl: findImg(5, "painting") }
+                    ]
+                },
+                {
+                    id: "SM-10418",
+                    clientName: "Наталья Белова",
+                    phone: "+7 (925) 774-09-11",
+                    address: "пр. Мира, д. 101, стр. 2",
+                    preferredDate: "2026-12-24",
+                    createdAt: "2026-12-18 09:15",
+                    status: "cancelled",
+                    coverImage: findImg(4, "roofing"),
+                    items: [
+                        { serviceId: 4, quantity: 30, imageUrl: findImg(4, "roofing") }
+                    ]
+                }
+            ];
+        }
+
+        // Load & persist services
+        function loadServices() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.services);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {
+                console.error("Failed to load services:", e);
+            }
+            const defaults = createDefaultServices();
+            saveServices(defaults);
+            return defaults;
+        }
+
+        function saveServices(list) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.services, JSON.stringify(list));
+            } catch (e) {
+                console.error("Failed to save services:", e);
+            }
+        }
+
+        // Load & persist orders
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.orders);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                console.error("Failed to load orders:", e);
+            }
+            const defaults = createDefaultOrders();
+            saveOrders(defaults);
+            return defaults;
+        }
+
+        function saveOrders(list) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(list));
+            } catch (e) {
+                console.error("Failed to save orders:", e);
+            }
+        }
+
+        // App State
+        let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "ru";
+        if (!I18N[currentLang]) currentLang = "ru";
+
+        let services = loadServices();
+        let orders = loadOrders();
+
+        let activeView = "client"; // "client" | "admin"
+        let adminTab = "orders"; // "orders" | "services"
+        let adminStatusFilter = "all";
+        let adminOrderSearch = "";
+
+        let activeCategoryId = "all";
+        let searchQuery = "";
+        let cart = []; // [{ serviceId, quantity }]
+        let activeModalServiceId = null;
+        let modalQty = 1;
+        let newServiceImageUrl = generateSceneDataUrl("renovation", "NEW SERVICE");
+        let activeOrderDetailId = null;
+
+        // DOM Elements
+        const clientView = document.getElementById("client-view");
+        const adminView = document.getElementById("admin-view");
+        const headerCategoryBar = document.getElementById("header-category-bar");
+        const headerCategoryFilters = document.getElementById("header-category-filters");
+        const servicesGrid = document.getElementById("services-grid");
+        const servicesCount = document.getElementById("services-count");
+        const emptyState = document.getElementById("empty-state");
+        const resetFiltersBtn = document.getElementById("reset-filters-btn");
+
+        const headerSearchInput = document.getElementById("header-search-input");
+        const headerClearSearch = document.getElementById("header-clear-search");
+        const mobileSearchInput = document.getElementById("mobile-search-input");
+        const heroSearchInput = document.getElementById("hero-search-input");
+        const heroSearchBtn = document.getElementById("hero-search-btn");
+
+        const adminToggleBtn = document.getElementById("admin-toggle-btn");
+        const mobileAdminBtn = document.getElementById("mobile-admin-btn");
+        const footerLinkAdmin = document.getElementById("footer-link-admin");
+        const adminBackCatalogBtn = document.getElementById("admin-back-catalog-btn");
+        const adminResetDemoBtn = document.getElementById("admin-reset-demo-btn");
+        const openAdminFromSuccessBtn = document.getElementById("open-admin-from-success-btn");
+
+        const serviceModal = document.getElementById("service-modal");
+        const serviceModalContent = document.getElementById("service-modal-content");
+        const orderDetailModal = document.getElementById("order-detail-modal");
+        const orderDetailModalContent = document.getElementById("order-detail-modal-content");
+
+        const openCartBtn = document.getElementById("open-cart-btn");
+        const closeCartBtn = document.getElementById("close-cart-btn");
+        const cartDrawer = document.getElementById("cart-drawer");
+        const cartOverlay = document.getElementById("cart-overlay");
+        const cartBadge = document.getElementById("cart-badge");
+        const cartItemsContainer = document.getElementById("cart-items-container");
+        const cartEmpty = document.getElementById("cart-empty");
+        const cartFooter = document.getElementById("cart-footer");
+        const cartSubtotalEl = document.getElementById("cart-subtotal");
+        const cartFeeEl = document.getElementById("cart-fee");
+        const cartTotalEl = document.getElementById("cart-total");
+        const checkoutForm = document.getElementById("checkout-form");
+        const orderSuccess = document.getElementById("order-success");
+        const orderSuccessText = document.getElementById("order-success-text");
+        const newOrderBtn = document.getElementById("new-order-btn");
+
+        const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+        const mobileMenu = document.getElementById("mobile-menu");
+
+        // Format currency based on active language
+        function formatPrice(amount, lang = currentLang) {
+            const safeNum = Number(amount) || 0;
+            if (lang === "en") {
+                return "$" + safeNum.toLocaleString("en-US", {
+                    minimumFractionDigits: safeNum % 1 === 0 ? 0 : 2,
+                    maximumFractionDigits: 2
+                });
+            }
+            const formatted = Math.round(safeNum).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            return lang === "uz" ? `${formatted} so'm` : `${formatted} ₽`;
+        }
+
+        // Calculate order totals for a given language
+        function calculateOrderAmounts(order, lang = currentLang) {
+            const subtotal = (order.items || []).reduce((sum, item) => {
+                const srv = services.find(s => s.id === item.serviceId);
+                const unitPrice = srv ? (srv.prices[lang] ?? srv.prices.ru ?? 0) : 0;
+                return sum + unitPrice * (Number(item.quantity) || 0);
+            }, 0);
+            const fee = subtotal * 0.05;
+            const total = subtotal + fee;
+            return { subtotal, fee, total };
+        }
+
+        // Update active state of RU | UZ | EN pill buttons
+        function updateLangButtons() {
+            document.querySelectorAll(".lang-btn").forEach(btn => {
+                const isActive = btn.dataset.lang === currentLang;
+                btn.className = `lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
+                    isActive
+                        ? "bg-amber-500 text-slate-950 shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/70"
+                }`;
+            });
+        }
+
+        // Switch between Client Storefront and Admin Panel
+        function setActiveView(view) {
+            activeView = view;
+            const t = I18N[currentLang];
+
+            if (view === "admin") {
+                clientView.classList.add("hidden");
+                adminView.classList.remove("hidden");
+                headerCategoryBar.classList.add("hidden");
+                adminToggleBtn.className = "hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 active:scale-95 bg-amber-500 text-slate-950 shadow-xs";
+                document.getElementById("admin-btn-label").textContent = t.adminCatalogBtnLabel;
+                renderAdminView();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+                adminView.classList.add("hidden");
+                clientView.classList.remove("hidden");
+                headerCategoryBar.classList.remove("hidden");
+                adminToggleBtn.className = "hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all duration-200 active:scale-95 bg-amber-50/90 text-amber-900 border-amber-200/80 hover:bg-amber-100";
+                document.getElementById("admin-btn-label").textContent = t.adminBtnLabel;
+                renderServices();
+            }
+            lucide.createIcons();
+        }
+
+        // Switch Language Dynamically Without Reloading
+        function setLanguage(lang) {
+            if (!I18N[lang]) return;
+            currentLang = lang;
+            localStorage.setItem(STORAGE_KEYS.lang, lang);
+
+            const t = I18N[lang];
+            document.documentElement.lang = t.htmlLang;
+            document.title = t.pageTitle;
+
+            // Header & Brand
+            const brandHtml = `${t.brandFirst}<span class="text-amber-500">${t.brandSecond}</span>`;
+            document.getElementById("brand-name").innerHTML = brandHtml;
+            document.getElementById("footer-brand-name").innerHTML = brandHtml;
+            document.getElementById("brand-subtitle").textContent = t.brandSubtitle;
+            document.getElementById("nav-services").textContent = t.navServices;
+            document.getElementById("nav-how").textContent = t.navHow;
+            document.getElementById("mobile-nav-services").textContent = t.navServices;
+            document.getElementById("mobile-nav-how").textContent = t.navHow;
+            document.getElementById("mobile-lang-label").textContent = t.mobileLangLabel;
+            document.getElementById("cart-btn-label").textContent = t.cartBtnLabel;
+            document.getElementById("mobile-admin-label").textContent = t.adminBtnLabel;
+            document.getElementById("admin-btn-label").textContent = activeView === "admin" ? t.adminCatalogBtnLabel : t.adminBtnLabel;
+
+            // Search Placeholders
+            headerSearchInput.placeholder = t.searchPlaceholder;
+            mobileSearchInput.placeholder = t.searchPlaceholder;
+            heroSearchInput.placeholder = t.heroSearchPlaceholder;
+            heroSearchBtn.textContent = t.heroSearchBtn;
+
+            // Hero
+            document.getElementById("hero-badge").textContent = t.heroBadge;
+            document.getElementById("hero-title-main").textContent = t.heroTitleMain;
+            document.getElementById("hero-title-accent").textContent = t.heroTitleAccent;
+            document.getElementById("hero-subtitle").textContent = t.heroSubtitle;
+            document.getElementById("hero-stats").innerHTML = t.stats.map(stat => `
+                <div class="bg-white/[0.06] border border-white/10 rounded-2xl py-3.5 px-4 backdrop-blur-xs">
+                    <div class="font-display text-xl sm:text-2xl font-extrabold text-amber-400">${stat.value}</div>
+                    <div class="text-xs text-slate-300 mt-0.5">${stat.label}</div>
+                </div>
+            `).join("");
+
+            // Catalog Headings & Empty State
+            document.getElementById("catalog-eyebrow").textContent = t.catalogEyebrow;
+            document.getElementById("catalog-title").textContent = t.catalogTitle;
+            document.getElementById("catalog-subtitle").textContent = t.catalogSubtitle;
+            document.getElementById("showing-label").textContent = t.showingLabel;
+            document.getElementById("empty-title").textContent = t.emptyTitle;
+            document.getElementById("empty-subtitle").textContent = t.emptySubtitle;
+            resetFiltersBtn.textContent = t.resetFiltersBtn;
+
+            // How It Works
+            document.getElementById("how-eyebrow").textContent = t.howEyebrow;
+            document.getElementById("how-title").textContent = t.howTitle;
+            document.getElementById("how-subtitle").textContent = t.howSubtitle;
+            document.getElementById("how-steps-grid").innerHTML = t.steps.map(step => `
+                <div class="bg-[#f8fafc] rounded-3xl p-7 sm:p-8 border border-slate-200/70 hover:border-amber-300/80 hover:bg-white hover:shadow-soft transition-all duration-200">
+                    <div class="w-12 h-12 rounded-2xl ${step.bg} flex items-center justify-center font-display font-extrabold text-xl mb-6 shadow-md">${step.num}</div>
+                    <h3 class="font-display text-xl font-bold text-slate-900 mb-3">${step.title}</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">${step.desc}</p>
+                </div>
+            `).join("");
+
+            // Footer
+            document.getElementById("footer-desc").textContent = t.footerDesc;
+            document.getElementById("footer-nav-title").textContent = t.footerNavTitle;
+            document.getElementById("footer-link-services").textContent = t.navServices;
+            document.getElementById("footer-link-how").textContent = t.navHow;
+            document.getElementById("footer-link-admin").textContent = t.adminBtnLabel;
+            document.getElementById("footer-contact-title").textContent = t.footerContactTitle;
+            document.getElementById("footer-phone").textContent = t.footerPhone;
+            document.getElementById("footer-email").textContent = t.footerEmail;
+            document.getElementById("footer-hours").textContent = t.footerHours;
+            document.getElementById("footer-copy").textContent = t.footerCopy;
+            document.getElementById("footer-privacy").textContent = t.footerPrivacy;
+            document.getElementById("footer-terms").textContent = t.footerTerms;
+
+            // Cart Drawer & Form Labels
+            document.getElementById("cart-title").textContent = t.cartTitle;
+            document.getElementById("cart-empty-title").textContent = t.cartEmptyTitle;
+            document.getElementById("cart-empty-subtitle").textContent = t.cartEmptySubtitle;
+            document.getElementById("form-title").textContent = t.formTitle;
+            document.getElementById("label-name").textContent = t.labelName;
+            document.getElementById("order-name").placeholder = t.placeholderName;
+            document.getElementById("label-phone").textContent = t.labelPhone;
+            document.getElementById("order-phone").placeholder = t.placeholderPhone;
+            document.getElementById("label-address").textContent = t.labelAddress;
+            document.getElementById("order-address").placeholder = t.placeholderAddress;
+            document.getElementById("label-date").textContent = t.labelDate;
+            document.getElementById("subtotal-label").textContent = t.subtotalLabel;
+            document.getElementById("fee-label").textContent = t.feeLabel;
+            document.getElementById("total-label").textContent = t.totalLabel;
+            document.getElementById("submit-order-label").textContent = t.submitOrderLabel;
+            document.getElementById("cart-disclaimer").textContent = t.cartDisclaimer;
+            document.getElementById("success-title").textContent = t.successTitle;
+            newOrderBtn.textContent = t.newOrderBtn;
+            openAdminFromSuccessBtn.textContent = t.openAdminFromSuccessBtn;
+
+            // Admin Static Labels
+            document.getElementById("admin-badge-text").textContent = t.adminBadgeText;
+            document.getElementById("admin-title").textContent = t.adminTitle;
+            document.getElementById("admin-subtitle").textContent = t.adminSubtitle;
+            document.getElementById("admin-reset-demo-label").textContent = t.adminResetDemoLabel;
+            document.getElementById("admin-back-label").textContent = t.adminBackLabel;
+            document.getElementById("tab-orders-label").textContent = t.tabOrdersLabel;
+            document.getElementById("tab-services-label").textContent = t.tabServicesLabel;
+            document.getElementById("admin-order-search").placeholder = t.orderSearchPlaceholder;
+            document.getElementById("admin-clear-orders-label").textContent = t.adminClearOrdersLabel;
+            document.getElementById("th-order-id").textContent = t.thOrderId;
+            document.getElementById("th-order-client").textContent = t.thOrderClient;
+            document.getElementById("th-order-items").textContent = t.thOrderItems;
+            document.getElementById("th-order-date").textContent = t.thOrderDate;
+            document.getElementById("th-order-total").textContent = t.thOrderTotal;
+            document.getElementById("th-order-status").textContent = t.thOrderStatus;
+            document.getElementById("th-order-actions").textContent = t.thOrderActions;
+            document.getElementById("admin-orders-empty-title").textContent = t.adminOrdersEmptyTitle;
+            document.getElementById("admin-orders-empty-sub").textContent = t.adminOrdersEmptySub;
+
+            document.getElementById("add-service-title").textContent = t.addServiceTitle;
+            document.getElementById("add-service-sub").textContent = t.addServiceSub;
+            document.getElementById("lbl-new-srv-title").textContent = t.lblNewSrvTitle;
+            document.getElementById("new-srv-title").placeholder = t.placeholderNewSrvTitle;
+            document.getElementById("lbl-new-srv-cat").textContent = t.lblNewSrvCat;
+            document.getElementById("lbl-new-srv-contractor").textContent = t.lblNewSrvContractor;
+            document.getElementById("new-srv-contractor").placeholder = t.placeholderNewSrvContractor;
+            document.getElementById("lbl-new-srv-price").textContent = t.lblNewSrvPrice;
+            document.getElementById("lbl-new-srv-preset").textContent = t.lblNewSrvPreset;
+            document.getElementById("lbl-new-srv-upload").textContent = t.lblNewSrvUpload;
+            document.getElementById("btn-add-srv-label").textContent = t.btnAddSrvLabel;
+            document.getElementById("manage-services-heading").textContent = t.manageServicesHeading;
+            document.getElementById("manage-services-hint").textContent = t.manageServicesHint;
+            document.getElementById("th-srv-name").textContent = t.thSrvName;
+            document.getElementById("th-srv-cat").textContent = t.thSrvCat;
+            document.getElementById("th-srv-master").textContent = t.thSrvMaster;
+            document.getElementById("th-srv-unit").textContent = t.thSrvUnit;
+            document.getElementById("th-srv-price").textContent = t.thSrvPrice;
+            document.getElementById("th-srv-actions").textContent = t.thSrvActions;
+
+            populateNewServiceCategorySelect();
+            renderNewServiceImagePicker();
+            updateLangButtons();
+            updateAdminBadges();
+            renderCategories();
+            renderServices();
+            updateCartUI();
+
+            if (activeView === "admin") {
+                renderAdminView();
+            }
+
+            if (activeModalServiceId !== null && !serviceModal.classList.contains("hidden")) {
+                renderModalContent(activeModalServiceId, modalQty);
+            }
+
+            if (activeOrderDetailId !== null && !orderDetailModal.classList.contains("hidden")) {
+                renderOrderDetailModalContent(activeOrderDetailId);
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderNewServiceImagePicker() {
+            const t = I18N[currentLang];
+            const picker = document.getElementById("new-srv-preset-picker");
+            const preview = document.getElementById("new-srv-image-preview");
+            if (!picker || !preview) return;
+
+            const themes = CATEGORY_IDS.filter(id => id !== "all");
+            picker.innerHTML = themes.map(themeId => {
+                const url = generateSceneDataUrl(themeId, t.categories[themeId]);
+                const isSelected = newServiceImageUrl === url;
+                return `
+                    <button
+                        type="button"
+                        data-preset-url="${escapeHtml(url)}"
+                        class="new-srv-preset-btn shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
+                            isSelected ? "border-amber-500 ring-2 ring-amber-300 scale-105" : "border-transparent opacity-80 hover:opacity-100"
+                        }"
+                        title="${escapeHtml(t.categories[themeId])}"
+                    >
+                        <img src="${escapeHtml(url)}" alt="${escapeHtml(t.categories[themeId])}" class="w-12 h-9 object-cover block">
+                    </button>
+                `;
+            }).join("");
+
+            preview.src = newServiceImageUrl;
+
+            picker.querySelectorAll(".new-srv-preset-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    newServiceImageUrl = btn.dataset.presetUrl;
+                    renderNewServiceImagePicker();
+                });
+            });
+        }
+
+        // Populate category dropdown inside Admin "Add Service" form
+        function populateNewServiceCategorySelect() {
+            const select = document.getElementById("new-srv-cat");
+            const currentVal = select.value || "renovation";
+            const t = I18N[currentLang];
+            select.innerHTML = CATEGORY_IDS
+                .filter(id => id !== "all")
+                .map(id => `<option value="${id}">${t.categories[id]}</option>`)
+                .join("");
+            if ([...select.options].some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        // Render Category Filter Pills
+        function renderCategories() {
+            const t = I18N[currentLang];
+            headerCategoryFilters.innerHTML = CATEGORY_IDS.map(catId => {
+                const isActive = catId === activeCategoryId;
+                return `
+                    <button
+                        type="button"
+                        data-cat-id="${catId}"
+                        class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                            isActive
+                                ? "bg-amber-500 text-slate-950 shadow-2xs"
+                                : "bg-slate-100/90 text-slate-600 hover:bg-slate-200/80"
+                        }"
+                    >
+                        ${t.categories[catId]}
+                    </button>
+                `;
+            }).join("");
+
+            document.querySelectorAll(".cat-pill").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeCategoryId = btn.dataset.catId;
+                    renderCategories();
+                    renderServices();
+                });
+            });
+        }
+
+        // Sync Search Inputs
+        function setSearchQuery(value) {
+            searchQuery = value;
+            headerSearchInput.value = value;
+            mobileSearchInput.value = value;
+            heroSearchInput.value = value;
+            headerClearSearch.classList.toggle("hidden", !value);
+            if (activeView === "admin") {
+                setActiveView("client");
+            }
+            renderServices();
+        }
+
+        // Render Services Catalog Grid
+        function renderServices() {
+            const t = I18N[currentLang];
+            const q = searchQuery.trim().toLowerCase();
+
+            const filtered = services.filter(s => {
+                const loc = s[currentLang] || s.ru;
+                const catName = t.categories[s.categoryId] || "";
+                const matchCat = activeCategoryId === "all" || s.categoryId === activeCategoryId;
+                const matchSearch = !q ||
+                    loc.title.toLowerCase().includes(q) ||
+                    catName.toLowerCase().includes(q) ||
+                    loc.contractor.toLowerCase().includes(q) ||
+                    loc.description.toLowerCase().includes(q);
+                return matchCat && matchSearch;
+            });
+
+            servicesCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                servicesGrid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            servicesGrid.innerHTML = filtered.map(service => {
+                const loc = service[currentLang] || service.ru;
+                const price = service.prices[currentLang] ?? service.prices.ru ?? 0;
+                const catName = t.categories[service.categoryId] || "";
+
+                return `
+                    <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-soft hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                        <!-- Card Visual Header -->
+                        <div class="relative h-40 bg-gradient-to-br ${service.gradient} overflow-hidden cursor-pointer group" onclick="openServiceModal(${service.id})">
+                            <img src="${escapeHtml(getServiceImageUrl(service, currentLang))}" alt="${escapeHtml(loc.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-slate-800 text-[11px] font-bold px-3 py-1 rounded-full shadow-2xs">
+                                ${catName}
+                            </span>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-5 flex-1 flex flex-col">
+                            <h3 class="font-display text-base sm:text-lg font-bold text-slate-900 mb-1.5 leading-snug cursor-pointer hover:text-amber-600 transition-colors" onclick="openServiceModal(${service.id})">
+                                ${escapeHtml(loc.title)}
+                            </h3>
+
+                            <!-- Contractor & Est Time -->
+                            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-4">
+                                <span class="font-medium text-slate-700 truncate">${escapeHtml(loc.contractor)}</span>
+                                <span class="inline-flex items-center gap-1 shrink-0 text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">
+                                    <i data-lucide="clock" class="w-3 h-3 text-slate-400"></i>
+                                    ${escapeHtml(loc.completionTime)}
+                                </span>
+                            </div>
+
+                            <div class="mt-auto pt-4 border-t border-slate-100">
+                                <div class="flex items-baseline justify-between mb-4">
+                                    <span class="text-xs text-slate-500">${t.startingAtLabel}</span>
+                                    <span class="text-base sm:text-lg font-extrabold text-slate-900">
+                                        ${formatPrice(price)}<span class="text-xs font-medium text-slate-400"> / ${escapeHtml(loc.unit)}</span>
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button
+                                        type="button"
+                                        onclick="openServiceModal(${service.id})"
+                                        class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors"
+                                    >
+                                        ${t.btnDetails}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onclick="addToCart(${service.id}, ${service.defaultQty})"
+                                        class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow-2xs active:scale-95"
+                                    >
+                                        ${t.btnAddCart}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        // Render Service Details Modal Content (no reviews count)
+        function renderModalContent(id, qty) {
+            const s = services.find(item => item.id === id);
+            if (!s) return;
+            const t = I18N[currentLang];
+            const loc = s[currentLang] || s.ru;
+            const price = s.prices[currentLang] ?? s.prices.ru ?? 0;
+            const catName = t.categories[s.categoryId] || "";
+
+            serviceModalContent.innerHTML = `
+                <div class="relative h-48 bg-gradient-to-br ${s.gradient} overflow-hidden rounded-t-3xl">
+                    <img src="${escapeHtml(getServiceImageUrl(s, currentLang))}" alt="${escapeHtml(loc.title)}" class="w-full h-full object-cover">
+                    <button type="button" onclick="closeServiceModal()" class="absolute top-4 right-4 w-9 h-9 bg-white/95 hover:bg-white rounded-full flex items-center justify-center text-slate-700 shadow-2xs transition-colors" aria-label="Close">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-3 py-1 rounded-full">${catName}</span>
+                        <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${t.estTimeLabel} ${escapeHtml(loc.completionTime)}
+                        </span>
+                    </div>
+
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">${escapeHtml(loc.title)}</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">${escapeHtml(loc.description)}</p>
+
+                    <div class="bg-[#f8fafc] rounded-2xl p-4 sm:p-5 border border-slate-200/70 mb-6">
+                        <h4 class="font-bold text-slate-900 text-sm mb-3">${t.modalIncludedTitle}</h4>
+                        <ul class="space-y-2">
+                            ${(loc.included || []).map(item => `
+                                <li class="flex items-start gap-2.5 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+                                    <span>${escapeHtml(item)}</span>
+                                </li>
+                            `).join("")}
+                        </ul>
+                    </div>
+
+                    <!-- Contractor Profile -->
+                    <div class="flex items-center gap-3 p-4 rounded-2xl border border-slate-200/80 mb-6 bg-white">
+                        <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 font-bold flex items-center justify-center text-sm shrink-0">
+                            ${escapeHtml(loc.contractor.slice(0, 2).toUpperCase())}
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm">${escapeHtml(loc.contractor)}</div>
+                            <div class="text-xs text-slate-500">${t.heroBadge}</div>
+                        </div>
+                    </div>
+
+                    <!-- Volume / Quantity Selector -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 mb-6">
+                        <div>
+                            <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">${t.modalQtyTitle}</div>
+                            <div class="text-xs text-slate-500">${formatPrice(price)} / ${escapeHtml(loc.unit)}</div>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white rounded-xl border border-slate-200 p-1.5 self-start sm:self-auto">
+                            <button type="button" onclick="adjustModalQty(${s.id}, -${s.step})" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-800 transition-colors">−</button>
+                            <span id="modal-qty-display" class="text-sm font-extrabold min-w-[78px] text-center">${qty} ${escapeHtml(loc.unit)}</span>
+                            <button type="button" onclick="adjustModalQty(${s.id}, ${s.step})" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-800 transition-colors">+</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                        <div>
+                            <div class="text-xs text-slate-500">${t.modalEstTotal}</div>
+                            <div id="modal-total-display" class="text-2xl font-extrabold text-slate-900">${formatPrice(price * qty)}</div>
+                        </div>
+                        <button type="button" onclick="addToCart(${s.id}, modalQty); closeServiceModal();" class="w-full sm:w-auto px-8 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl shadow-md shadow-amber-500/20 transition-all active:scale-95">
+                            ${t.btnAddCart}
+                        </button>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        window.openServiceModal = function(id) {
+            const s = services.find(item => item.id === id);
+            if (!s) return;
+            activeModalServiceId = id;
+            modalQty = s.defaultQty || 1;
+            renderModalContent(id, modalQty);
+
+            serviceModal.classList.remove("hidden");
+            serviceModal.classList.add("flex");
+            setTimeout(() => {
+                serviceModal.classList.remove("opacity-0");
+                serviceModalContent.classList.remove("scale-95");
+            }, 10);
+            document.body.style.overflow = "hidden";
+        };
+
+        window.adjustModalQty = function(serviceId, delta) {
+            const s = services.find(item => item.id === serviceId);
+            if (!s) return;
+            const loc = s[currentLang] || s.ru;
+            const price = s.prices[currentLang] ?? s.prices.ru ?? 0;
+            const step = s.step || 1;
+            modalQty = Math.max(step, modalQty + delta);
+            document.getElementById("modal-qty-display").textContent = `${modalQty} ${loc.unit}`;
+            document.getElementById("modal-total-display").textContent = formatPrice(price * modalQty);
+        };
+
+        window.closeServiceModal = function() {
+            serviceModal.classList.add("opacity-0");
+            serviceModalContent.classList.add("scale-95");
+            setTimeout(() => {
+                serviceModal.classList.add("hidden");
+                serviceModal.classList.remove("flex");
+                activeModalServiceId = null;
+                document.body.style.overflow = "";
+            }, 200);
+        };
+
+        // Cart Logic
+        window.addToCart = function(serviceId, qty) {
+            const s = services.find(item => item.id === serviceId);
+            if (!s) return;
+            const addQty = qty || s.defaultQty || 1;
+
+            const existing = cart.find(item => item.serviceId === serviceId);
+            if (existing) {
+                existing.quantity += addQty;
+            } else {
+                cart.push({ serviceId, quantity: addQty });
+            }
+            orderSuccess.classList.add("hidden");
+            updateCartUI();
+            const loc = s[currentLang] || s.ru;
+            showToast(I18N[currentLang].toastAdded(loc.title));
+        };
+
+        window.changeCartQty = function(serviceId, delta) {
+            const s = services.find(item => item.id === serviceId);
+            const item = cart.find(i => i.serviceId === serviceId);
+            if (!item || !s) return;
+            const step = s.step || 1;
+            item.quantity += delta;
+            if (item.quantity < step && delta < 0) {
+                cart = cart.filter(i => i.serviceId !== serviceId);
+            } else if (item.quantity <= 0) {
+                cart = cart.filter(i => i.serviceId !== serviceId);
+            }
+            updateCartUI();
+        };
+
+        window.removeFromCart = function(serviceId) {
+            cart = cart.filter(i => i.serviceId !== serviceId);
+            updateCartUI();
+        };
+
+        function updateCartUI() {
+            cartBadge.textContent = cart.length;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = "";
+                cartEmpty.classList.remove("hidden");
+                checkoutForm.classList.add("hidden");
+                cartFooter.classList.add("hidden");
+                return;
+            }
+
+            cartEmpty.classList.add("hidden");
+            checkoutForm.classList.remove("hidden");
+            cartFooter.classList.remove("hidden");
+
+            let subtotal = 0;
+            cartItemsContainer.innerHTML = cart.map(item => {
+                const s = services.find(srv => srv.id === item.serviceId);
+                if (!s) return "";
+                const loc = s[currentLang] || s.ru;
+                const price = s.prices[currentLang] ?? s.prices.ru ?? 0;
+                const lineTotal = price * item.quantity;
+                subtotal += lineTotal;
+
+                return `
+                    <div class="bg-[#f8fafc] rounded-2xl p-4 border border-slate-200/80">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${escapeHtml(getServiceImageUrl(s, currentLang))}" alt="${escapeHtml(loc.title)}" class="w-14 h-12 rounded-xl object-cover border border-slate-200 shrink-0 bg-white">
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(loc.title)}</h4>
+                                    <p class="text-xs text-slate-500 truncate">${escapeHtml(loc.contractor)} • ${formatPrice(price)}/${escapeHtml(loc.unit)}</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="removeFromCart(${s.id})" class="text-slate-400 hover:text-rose-500 transition-colors p-1 shrink-0" aria-label="Remove">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5 bg-white rounded-xl border border-slate-200 p-1">
+                                <button type="button" onclick="changeCartQty(${s.id}, -${s.step || 1})" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center font-bold text-slate-700">−</button>
+                                <span class="text-xs font-bold px-2 min-w-[68px] text-center">${item.quantity} ${escapeHtml(loc.unit)}</span>
+                                <button type="button" onclick="changeCartQty(${s.id}, ${s.step || 1})" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center font-bold text-slate-700">+</button>
+                            </div>
+                            <span class="font-extrabold text-slate-900 text-sm">${formatPrice(lineTotal)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const serviceFee = subtotal * 0.05;
+            const total = subtotal + serviceFee;
+
+            cartSubtotalEl.textContent = formatPrice(subtotal);
+            cartFeeEl.textContent = formatPrice(serviceFee);
+            cartTotalEl.textContent = formatPrice(total);
+            lucide.createIcons();
+        }
+
+        // Cart Drawer Controls
+        function openCart() {
+            cartOverlay.classList.remove("hidden");
+            setTimeout(() => {
+                cartOverlay.classList.remove("opacity-0");
+                cartDrawer.classList.remove("translate-x-full");
+            }, 10);
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeCart() {
+            cartOverlay.classList.add("opacity-0");
+            cartDrawer.classList.add("translate-x-full");
+            setTimeout(() => {
+                cartOverlay.classList.add("hidden");
+                document.body.style.overflow = "";
+            }, 300);
+        }
+
+        // ================= ADMIN PANEL LOGIC =================
+        function updateAdminBadges() {
+            const activeCount = orders.filter(o => o.status === "new" || o.status === "in_progress").length;
+            const newCount = orders.filter(o => o.status === "new").length;
+            const badgeNum = newCount > 0 ? newCount : activeCount;
+
+            const adminNewBadge = document.getElementById("admin-new-badge");
+            const mobileAdminBadge = document.getElementById("mobile-admin-badge");
+
+            if (badgeNum > 0) {
+                adminNewBadge.textContent = badgeNum;
+                adminNewBadge.classList.remove("hidden");
+                mobileAdminBadge.textContent = badgeNum;
+                mobileAdminBadge.classList.remove("hidden");
+            } else {
+                adminNewBadge.classList.add("hidden");
+                mobileAdminBadge.classList.add("hidden");
+            }
+
+            document.getElementById("tab-orders-count").textContent = orders.length;
+            document.getElementById("tab-services-count").textContent = services.length;
+        }
+
+        function renderAdminView() {
+            const t = I18N[currentLang];
+            updateAdminBadges();
+
+            // KPI Cards
+            const activeCount = orders.filter(o => o.status === "new" || o.status === "in_progress").length;
+            const totalVolume = orders
+                .filter(o => o.status !== "cancelled")
+                .reduce((acc, ord) => acc + calculateOrderAmounts(ord, currentLang).total, 0);
+
+            document.getElementById("admin-kpi-grid").innerHTML = `
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-soft">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">${t.kpiTotalOrders}</span>
+                        <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">${orders.length}</div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-soft">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">${t.kpiActiveOrders}</span>
+                        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-amber-600">${activeCount}</div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-soft">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${t.kpiRevenue}</span>
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 truncate">${formatPrice(totalVolume)}</div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-soft">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">${t.kpiServicesCount}</span>
+                        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                            <i data-lucide="wrench" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">${services.length}</div>
+                </div>
+            `;
+
+            // Active Tab Styling & Visibility
+            document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+                const isSelected = btn.dataset.adminTab === adminTab;
+                btn.className = `admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    isSelected
+                        ? "bg-slate-900 text-white shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                }`;
+            });
+
+            document.getElementById("admin-tab-orders").classList.toggle("hidden", adminTab !== "orders");
+            document.getElementById("admin-tab-services").classList.toggle("hidden", adminTab !== "services");
+
+            if (adminTab === "orders") {
+                renderAdminOrders();
+            } else {
+                renderAdminServices();
+            }
+
+            lucide.createIcons();
+        }
+
+        function getStatusBadgeClasses(status) {
+            switch (status) {
+                case "new":
+                    return "bg-amber-100 text-amber-900 border-amber-200";
+                case "in_progress":
+                    return "bg-sky-100 text-sky-900 border-sky-200";
+                case "completed":
+                    return "bg-emerald-100 text-emerald-900 border-emerald-200";
+                case "cancelled":
+                    return "bg-rose-100 text-rose-900 border-rose-200";
+                default:
+                    return "bg-slate-100 text-slate-800 border-slate-200";
+            }
+        }
+
+        function renderAdminOrders() {
+            const t = I18N[currentLang];
+            const filterKeys = ["all", ...ORDER_STATUSES];
+
+            document.getElementById("admin-status-filters").innerHTML = filterKeys.map(st => {
+                const count = st === "all" ? orders.length : orders.filter(o => o.status === st).length;
+                const active = adminStatusFilter === st;
+                return `
+                    <button
+                        type="button"
+                        data-status-filter="${st}"
+                        class="status-filter-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                            active
+                                ? "bg-amber-500 text-slate-950 shadow-2xs"
+                                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+                        }"
+                    >
+                        <span>${t.orderStatuses[st]}</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[11px] ${active ? "bg-slate-950/15 text-slate-950" : "bg-white text-slate-700"}">${count}</span>
+                    </button>
+                `;
+            }).join("");
+
+            document.querySelectorAll(".status-filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    adminStatusFilter = btn.dataset.statusFilter;
+                    renderAdminOrders();
+                    lucide.createIcons();
+                });
+            });
+
+            const q = adminOrderSearch.trim().toLowerCase();
+            const filteredOrders = orders.filter(ord => {
+                const matchStatus = adminStatusFilter === "all" || ord.status === adminStatusFilter;
+                const matchQuery = !q ||
+                    String(ord.id).toLowerCase().includes(q) ||
+                    String(ord.clientName).toLowerCase().includes(q) ||
+                    String(ord.phone).toLowerCase().includes(q) ||
+                    String(ord.address).toLowerCase().includes(q);
+                return matchStatus && matchQuery;
+            });
+
+            const tbody = document.getElementById("admin-orders-tbody");
+            const emptyBox = document.getElementById("admin-orders-empty");
+            const tableWrap = document.getElementById("admin-orders-table-wrap");
+
+            if (filteredOrders.length === 0) {
+                tbody.innerHTML = "";
+                tableWrap.classList.add("hidden");
+                emptyBox.classList.remove("hidden");
+                return;
+            }
+
+            tableWrap.classList.remove("hidden");
+            emptyBox.classList.add("hidden");
+
+            tbody.innerHTML = filteredOrders.map(ord => {
+                const { total } = calculateOrderAmounts(ord, currentLang);
+                const firstItem = (ord.items || [])[0];
+                const firstSrv = firstItem ? services.find(s => s.id === firstItem.serviceId) : null;
+                const orderThumb = ord.coverImage || (firstItem && firstItem.imageUrl) || (firstSrv ? getServiceImageUrl(firstSrv, currentLang) : generateSceneDataUrl("renovation", ord.id));
+
+                const itemsSummary = (ord.items || []).map(it => {
+                    const srv = services.find(s => s.id === it.serviceId);
+                    const loc = srv ? (srv[currentLang] || srv.ru) : null;
+                    const title = loc ? loc.title : `#${it.serviceId}`;
+                    const unit = loc ? loc.unit : "";
+                    const itemThumb = it.imageUrl || (srv ? getServiceImageUrl(srv, currentLang) : orderThumb);
+                    return `
+                        <div class="flex items-center gap-2 text-xs text-slate-700 leading-snug">
+                            <img src="${escapeHtml(itemThumb)}" alt="${escapeHtml(title)}" class="w-8 h-6 rounded-md object-cover border border-slate-200 shrink-0 bg-slate-100">
+                            <span class="truncate"><span class="font-semibold">${escapeHtml(title)}</span> <span class="text-slate-400">(${it.quantity} ${escapeHtml(unit)})</span></span>
+                        </div>
+                    `;
+                }).join("");
+
+                const statusOptions = ORDER_STATUSES.map(st => `
+                    <option value="${st}" ${ord.status === st ? "selected" : ""}>${t.orderStatuses[st]}</option>
+                `).join("");
+
+                return `
+                    <tr class="hover:bg-slate-50/70 transition-colors align-top">
+                        <td class="py-4 px-5 whitespace-nowrap">
+                            <div class="flex items-center gap-2.5">
+                                <img src="${escapeHtml(orderThumb)}" alt="${escapeHtml(ord.id)}" class="w-12 h-9 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100">
+                                <span class="font-mono text-xs font-bold text-slate-900">${escapeHtml(ord.id)}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-5">
+<!-- ... existing code ...
+        function renderOrderDetailModalContent(orderId) {
+            const ord = orders.find(o => o.id === orderId);
+            if (!ord) return;
+            const t = I18N[currentLang];
+            const { subtotal, fee, total } = calculateOrderAmounts(ord, currentLang);
+            const firstItem = (ord.items || [])[0];
+            const firstSrv = firstItem ? services.find(s => s.id === firstItem.serviceId) : null;
+            const orderCover = ord.coverImage || (firstItem && firstItem.imageUrl) || (firstSrv ? getServiceImageUrl(firstSrv, currentLang) : generateSceneDataUrl("renovation", ord.id));
+
+            const presetThemes = CATEGORY_IDS.filter(id => id !== "all");
+            const presetButtonsHtml = presetThemes.map(themeId => {
+                const pUrl = generateSceneDataUrl(themeId, t.categories[themeId]);
+                return `
+                    <button
+                        type="button"
+                        onclick="setOrderPhoto('${escapeJsAttr(ord.id)}', '${escapeJsAttr(pUrl)}')"
+                        class="shrink-0 rounded-lg overflow-hidden border border-slate-200 hover:border-amber-500 transition-all"
+                        title="${escapeHtml(t.categories[themeId])}"
+                    >
+                        <img src="${escapeHtml(pUrl)}" alt="${escapeHtml(t.categories[themeId])}" class="w-11 h-8 object-cover block">
+                    </button>
+                `;
+            }).join("");
+
+            const rowsHtml = (ord.items || []).map(it => {
+                const srv = services.find(s => s.id === it.serviceId);
+                const loc = srv ? (srv[currentLang] || srv.ru) : null;
+                const unitPrice = srv ? (srv.prices[currentLang] ?? srv.prices.ru ?? 0) : 0;
+                const lineSum = unitPrice * (Number(it.quantity) || 0);
+                const itemImg = it.imageUrl || (srv ? getServiceImageUrl(srv, currentLang) : orderCover);
+                return `
+                    <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-none text-sm">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${escapeHtml(itemImg)}" alt="${escapeHtml(loc ? loc.title : "")}" class="w-12 h-9 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-100">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 truncate">${escapeHtml(loc ? loc.title : `Service #${it.serviceId}`)}</div>
+                                <div class="text-xs text-slate-500">${it.quantity} ${escapeHtml(loc ? loc.unit : "")} × ${formatPrice(unitPrice)}</div>
+                            </div>
+                        </div>
+                        <div class="font-bold text-slate-900 shrink-0">${formatPrice(lineSum)}</div>
+                    </div>
+                `;
+            }).join("");
+
+            orderDetailModalContent.innerHTML = `
+                <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">${escapeHtml(ord.id)}</span>
+                        <h3 class="font-display text-xl font-extrabold text-slate-900 mt-2">${t.modalOrderTitle}</h3>
+                    </div>
+                    <button type="button" onclick="closeOrderDetailModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Order Photo Preview & Changer -->
+                <div class="my-4 p-4 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">${t.modalOrderPhotoTitle}</div>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        <img src="${escapeHtml(orderCover)}" alt="${escapeHtml(ord.id)}" class="w-28 h-20 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
+                        <div class="flex-1 space-y-2.5 min-w-0 w-full">
+                            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                                <span class="text-[11px] text-slate-500 font-medium shrink-0 mr-1">${t.modalOrderChoosePreset}</span>
+                                ${presetButtonsHtml}
+                            </div>
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-amber-50 border border-slate-200 transition-colors">
+                                <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-600"></i>
+                                <span>${t.modalOrderUploadBtn}</span>
+                                <input type="file" accept="image/*" onchange="handleOrderPhotoUpload(event, '${escapeJsAttr(ord.id)}')" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4 text-sm bg-slate-50/90 p-4 rounded-2xl border border-slate-200/70">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-sm bg-slate-50/90 p-4 rounded-2xl border border-slate-200/70">
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase">${t.modalOrderClient}</div>
+                        <div class="font-bold text-slate-900">${escapeHtml(ord.clientName)}</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase">${t.modalOrderPhone}</div>
+                        <div class="font-semibold text-slate-800">${escapeHtml(ord.phone)}</div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase">${t.modalOrderAddress}</div>
+                        <div class="font-semibold text-slate-800">${escapeHtml(ord.address)}</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase">${t.modalOrderDate}</div>
+                        <div class="font-medium text-slate-700">${escapeHtml(ord.preferredDate || "—")}</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase">${t.modalOrderCreated}</div>
+                        <div class="font-medium text-slate-700">${escapeHtml(ord.createdAt || "—")}</div>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${t.modalOrderPositions}</div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 px-4">
+                        ${rowsHtml || `<p class="py-4 text-sm text-slate-400">—</p>`}
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 space-y-1.5 text-sm mb-6">
+                    <div class="flex justify-between text-slate-600">
+                        <span>${t.modalOrderSubtotal}</span>
+                        <span class="font-semibold text-slate-800">${formatPrice(subtotal)}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>${t.modalOrderFee}</span>
+                        <span class="font-semibold text-slate-800">${formatPrice(fee)}</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-slate-200 text-base font-extrabold text-slate-900">
+                        <span>${t.modalOrderTotal}</span>
+                        <span>${formatPrice(total)}</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="closeOrderDetailModal()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
+                    ${t.modalCloseBtn}
+                </button>
+            `;
+            lucide.createIcons();
+        }
+
+        window.setOrderPhoto = function(orderId, dataUrl) {
+            const ord = orders.find(o => o.id === orderId);
+            if (!ord || !dataUrl) return;
+            ord.coverImage = dataUrl;
+            saveOrders(orders);
+            renderOrderDetailModalContent(orderId);
+            if (activeView === "admin") renderAdminOrders();
+            lucide.createIcons();
+            showToast(I18N[currentLang].toastOrderPhotoUpdated(ord.id));
+        };
+
+        window.handleOrderPhotoUpload = function(event, orderId) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (e.target && e.target.result) {
+                    setOrderPhoto(orderId, String(e.target.result));
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.openOrderDetailModal = function(orderId) {
+            const ord = orders.find(o => o.id === orderId);
+            if (!ord) return;
+            activeOrderDetailId = orderId;
+            renderOrderDetailModalContent(orderId);
+
+            orderDetailModal.classList.remove("hidden");
+            orderDetailModal.classList.add("flex");
+            setTimeout(() => {
+                orderDetailModal.classList.remove("opacity-0");
+                orderDetailModalContent.classList.remove("scale-95");
+            }, 10);
+            document.body.style.overflow = "hidden";
+            lucide.createIcons();
+        };
+
+        window.closeOrderDetailModal = function() {
+            orderDetailModal.classList.add("opacity-0");
+            orderDetailModalContent.classList.add("scale-95");
+            setTimeout(() => {
+                orderDetailModal.classList.add("hidden");
+                orderDetailModal.classList.remove("flex");
+                activeOrderDetailId = null;
+                document.body.style.overflow = "";
+            }, 200);
+        };
+
+        // Render Admin Services & Quick Price Editor
+        function renderAdminServices() {
+            const t = I18N[currentLang];
+            const tbody = document.getElementById("admin-services-tbody");
+
+            tbody.innerHTML = services.map(srv => {
+                const loc = srv[currentLang] || srv.ru;
+                const price = srv.prices[currentLang] ?? srv.prices.ru ?? 0;
+                const catName = t.categories[srv.categoryId] || srv.categoryId;
+
+                return `
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="py-3.5 px-5 font-bold text-slate-900">
+                            <div class="flex items-center gap-2.5">
+                                <img src="${escapeHtml(getServiceImageUrl(srv, currentLang))}" alt="${escapeHtml(loc.title)}" class="w-11 h-8 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-100">
+                                <span>${escapeHtml(loc.title)}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-5">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${escapeHtml(catName)}</span>
+                        </td>
+                        <td class="py-3.5 px-5 text-xs text-slate-600">${escapeHtml(loc.contractor)}</td>
+                        <td class="py-3.5 px-5 text-xs font-medium text-slate-500">${escapeHtml(loc.unit)}</td>
+                        <td class="py-3.5 px-5">
+                            <div class="flex items-center gap-2">
+                                <input
+                                    type="number"
+                                    id="srv-price-input-${srv.id}"
+                                    value="${price}"
+                                    min="0"
+                                    step="any"
+                                    class="w-28 px-3 py-1.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm font-bold text-slate-900"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="saveServicePrice(${srv.id})"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors"
+                                >
+                                    ${t.btnSavePrice}
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-5 text-right">
+                            <button
+                                type="button"
+                                onclick="deleteAdminService(${srv.id})"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors"
+                            >
+                                ${t.btnDeleteSrv}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        window.saveServicePrice = function(serviceId) {
+            const input = document.getElementById(`srv-price-input-${serviceId}`);
+            if (!input) return;
+            const parsed = parseFloat(input.value);
+            if (isNaN(parsed) || parsed < 0) return;
+
+            const srv = services.find(s => s.id === serviceId);
+            if (!srv) return;
+            srv.prices[currentLang] = parsed;
+            saveServices(services);
+            updateCartUI();
+            renderAdminView();
+            const loc = srv[currentLang] || srv.ru;
+            showToast(I18N[currentLang].toastPriceUpdated(loc.title));
+        };
+
+        window.deleteAdminService = function(serviceId) {
+            const srv = services.find(s => s.id === serviceId);
+            const loc = srv ? (srv[currentLang] || srv.ru) : null;
+            services = services.filter(s => s.id !== serviceId);
+            cart = cart.filter(item => item.serviceId !== serviceId);
+            saveServices(services);
+            updateCartUI();
+            renderAdminView();
+            showToast(I18N[currentLang].toastServiceDeleted(loc ? loc.title : `#${serviceId}`));
+        };
+
+        // Toast Helper
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            setTimeout(() => {
+                toast.classList.remove("opacity-0", "translate-y-4");
+            }, 10);
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-4");
+                setTimeout(() => {
+                    toast.classList.add("hidden");
+                    toast.classList.remove("flex");
+                }, 300);
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function escapeJsAttr(str) {
+            return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Language switcher pills
+            document.querySelectorAll(".lang-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    setLanguage(btn.dataset.lang);
+                });
+            });
+
+            // Admin navigation triggers
+            adminToggleBtn.addEventListener("click", () => {
+                setActiveView(activeView === "admin" ? "client" : "admin");
+            });
+
+            mobileAdminBtn.addEventListener("click", () => {
+                mobileMenu.classList.add("hidden");
+                setActiveView("admin");
+            });
+
+            footerLinkAdmin.addEventListener("click", () => {
+                setActiveView("admin");
+            });
+
+            adminBackCatalogBtn.addEventListener("click", () => {
+                setActiveView("client");
+            });
+
+            openAdminFromSuccessBtn.addEventListener("click", () => {
+                orderSuccess.classList.add("hidden");
+                updateCartUI();
+                closeCart();
+                setActiveView("admin");
+            });
+
+            adminResetDemoBtn.addEventListener("click", () => {
+                orders = createDefaultOrders();
+                services = createDefaultServices();
+                saveOrders(orders);
+                saveServices(services);
+                adminStatusFilter = "all";
+                adminOrderSearch = "";
+                document.getElementById("admin-order-search").value = "";
+                renderAdminView();
+                showToast(I18N[currentLang].toastDemoReset);
+            });
+
+            // Admin tabs
+            document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    adminTab = btn.dataset.adminTab;
+                    renderAdminView();
+                });
+            });
+
+            // Admin order search & clear all
+            document.getElementById("admin-order-search").addEventListener("input", (e) => {
+                adminOrderSearch = e.target.value;
+                renderAdminOrders();
+                lucide.createIcons();
+            });
+
+            document.getElementById("admin-clear-orders-btn").addEventListener("click", () => {
+                orders = [];
+                saveOrders(orders);
+                renderAdminView();
+                showToast(I18N[currentLang].toastOrdersCleared);
+            });
+
+            // Admin add new service form
+            document.getElementById("new-srv-file").addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    if (ev.target && ev.target.result) {
+                        newServiceImageUrl = String(ev.target.result);
+                        renderNewServiceImagePicker();
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById("admin-add-service-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const t = I18N[currentLang];
+                const titleInput = document.getElementById("new-srv-title");
+                const catSelect = document.getElementById("new-srv-cat");
+                const contractorInput = document.getElementById("new-srv-contractor");
+                const priceInput = document.getElementById("new-srv-price");
+
+                const titleVal = titleInput.value.trim();
+                const priceVal = parseFloat(priceInput.value);
+                if (!titleVal || isNaN(priceVal) || priceVal < 0) return;
+
+                const contractorVal = contractorInput.value.trim() || t.defaultNewContractor;
+                const categoryId = catSelect.value || "renovation";
+                const maxId = services.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0);
+
+                const baseLoc = {
+                    title: titleVal,
+                    contractor: contractorVal,
+                    unit: t.defaultNewUnit,
+                    completionTime: t.defaultNewTime,
+                    description: t.defaultNewDesc,
+                    included: t.defaultNewIncluded
+                };
+
+                const newSrv = {
+                    id: maxId + 1,
+                    categoryId,
+                    step: 1,
+                    defaultQty: 1,
+                    icon: "wrench",
+                    gradient: "from-amber-100/90 to-orange-100/90 text-amber-800",
+                    imageUrl: newServiceImageUrl || generateSceneDataUrl(categoryId, titleVal),
+                    prices: {
+                        ru: currentLang === "ru" ? priceVal : Math.round(priceVal),
+                        uz: currentLang === "uz" ? priceVal : Math.round(priceVal * 60),
+                        en: currentLang === "en" ? priceVal : Math.max(10, Math.round(priceVal / 80))
+                    },
+                    ru: { ...baseLoc },
+                    uz: { ...baseLoc },
+                    en: { ...baseLoc }
+                };
+
+                services.unshift(newSrv);
+                saveServices(services);
+                renderAdminView();
+                e.target.reset();
+                newServiceImageUrl = generateSceneDataUrl("renovation", "NEW SERVICE");
+                populateNewServiceCategorySelect();
+                renderNewServiceImagePicker();
+                showToast(t.toastServiceAdded(titleVal));
+            });
+
+            // Synced search inputs
+            headerSearchInput.addEventListener("input", (e) => setSearchQuery(e.target.value));
+            mobileSearchInput.addEventListener("input", (e) => setSearchQuery(e.target.value));
+            heroSearchInput.addEventListener("input", (e) => setSearchQuery(e.target.value));
+            headerClearSearch.addEventListener("click", () => setSearchQuery(""));
+
+            heroSearchBtn.addEventListener("click", () => {
+                setSearchQuery(heroSearchInput.value);
+                document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+            });
+
+            resetFiltersBtn.addEventListener("click", () => {
+                activeCategoryId = "all";
+                renderCategories();
+                setSearchQuery("");
+            });
+
+            // Cart controls
+            openCartBtn.addEventListener("click", openCart);
+            closeCartBtn.addEventListener("click", closeCart);
+            cartOverlay.addEventListener("click", closeCart);
+
+            // Modal background click close
+            serviceModal.addEventListener("click", (e) => {
+                if (e.target === serviceModal) closeServiceModal();
+            });
+            orderDetailModal.addEventListener("click", (e) => {
+                if (e.target === orderDetailModal) closeOrderDetailModal();
+            });
+
+            // Mobile menu
+            mobileMenuBtn.addEventListener("click", () => {
+                mobileMenu.classList.toggle("hidden");
+            });
+            document.querySelectorAll(".mobile-link").forEach(link => {
+                link.addEventListener("click", () => {
+                    mobileMenu.classList.add("hidden");
+                    if (activeView === "admin") setActiveView("client");
+                });
+            });
+
+            // Checkout form submission -> saves order to localStorage for Admin Panel
+            checkoutForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const t = I18N[currentLang];
+                const name = document.getElementById("order-name").value.trim();
+                const phone = document.getElementById("order-phone").value.trim();
+                const address = document.getElementById("order-address").value.trim();
+                const preferredDate = document.getElementById("order-date").value;
+
+                const bookingRef = t.refPrefix + Math.floor(10000 + Math.random() * 90000);
+                const now = new Date();
+                const pad = n => String(n).padStart(2, "0");
+                const createdAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+                const enrichedItems = cart.map(item => {
+                    const srv = services.find(s => s.id === item.serviceId);
+                    return {
+                        serviceId: item.serviceId,
+                        quantity: item.quantity,
+                        imageUrl: srv ? getServiceImageUrl(srv, currentLang) : generateSceneDataUrl("renovation")
+                    };
+                });
+
+                const newOrder = {
+                    id: bookingRef,
+                    clientName: name,
+                    phone,
+                    address,
+                    preferredDate: preferredDate || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+                    createdAt,
+                    status: "new",
+                    coverImage: (enrichedItems[0] && enrichedItems[0].imageUrl) || generateSceneDataUrl("renovation"),
+                    items: enrichedItems
+                };
+
+                orders.unshift(newOrder);
+                saveOrders(orders);
+                updateAdminBadges();
+
+                cart = [];
+                updateCartUI();
+                cartEmpty.classList.add("hidden");
+                orderSuccessText.textContent = t.successText(name, bookingRef);
+                orderSuccess.classList.remove("hidden");
+                checkoutForm.reset();
+
+                if (activeView === "admin") {
+                    renderAdminView();
+                }
+
+                showToast(t.toastOrderCreated(bookingRef));
+                lucide.createIcons();
+            });
+
+            newOrderBtn.addEventListener("click", () => {
+                orderSuccess.classList.add("hidden");
+                updateCartUI();
+                closeCart();
+            });
+        }
+
+        // Initialize App
+        window.addEventListener("DOMContentLoaded", () => {
+            setupEventListeners();
+            setLanguage(currentLang);
+        });
+    </script>
+</body>
+</html>
