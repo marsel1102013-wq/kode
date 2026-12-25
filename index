@@ -1,0 +1,877 @@
+Я добавил систему **регистрации и входа** с сохранением пользователей и текущей сессии в `localStorage` прямо в готовый `index.html`. Теперь пользователи могут создавать аккаунт, входить, видеть своё имя в шапке, автоматически подставлять данные в форму заказа и выходить из профиля. В **админ-панели** также добавлена вкладка **Пользователи**, где отображаются все зарегистрированные аккаунты.
+
+### Что нового:
+* **Кнопка «Войти»** в шапке и мобильном меню (после входа меняется на имя пользователя с кнопкой выхода).
+* **Модальное окно авторизации** с двумя вкладками: **Регистрация** (имя, телефон, email, пароль) и **Вход** (телефон или email + пароль).
+* **Автозаполнение корзины**: если пользователь вошёл, его имя и телефон подставляются в форму оформления заказа автоматически.
+* **Вкладка «Пользователи» в админ-панели** для просмотра всех зарегистрированных аккаунтов.
+* **Полный перевод** всех новых текстов на RU, UZ и EN.
+
+```html
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СтройМастер — Проверенные строители для любых задач</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- ================= HEADER / NAVIGATION ================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-3 h-16 sm:h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-amber-500/25 group-hover:scale-105 transition-transform">
+                        <i data-lucide="hard-hat" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex flex-col leading-tight">
+                        <span id="brand-name" class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                            Строй<span class="text-amber-500">Мастер</span>
+                        </span>
+                        <span id="brand-subtitle" class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Сервис услуг</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Header Search Bar -->
+                <div class="hidden xl:flex flex-1 max-w-md mx-2">
+                    <div class="relative w-full flex items-center">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="header-search-input"
+                            placeholder="Поиск услуги или мастера..."
+                            class="w-full pl-10 pr-9 py-2.5 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-amber-500 rounded-xl text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-200 transition-all"
+                        >
+                        <button id="header-clear-search" class="hidden absolute right-2.5 p-1 text-slate-400 hover:text-slate-700 rounded-lg" aria-label="Clear search">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 mr-1">
+                        <a href="#catalog" id="nav-services" class="hover:text-amber-600 transition-colors">Услуги</a>
+                        <a href="#how-it-works" id="nav-how" class="hover:text-amber-600 transition-colors">Как это работает</a>
+                    </nav>
+
+                    <!-- Auth / User Button (Desktop) -->
+                    <button id="open-auth-btn" class="hidden sm:flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all border border-slate-200 shadow-sm">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-500"></i>
+                        <span id="auth-btn-label">Войти</span>
+                    </button>
+
+                    <!-- Logged-in User Pill (Desktop) -->
+                    <div id="user-menu" class="hidden sm:hidden items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-900 pl-3 pr-1.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+                        <i data-lucide="user-check" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                        <span id="user-display-name" class="max-w-[110px] truncate"></span>
+                        <button type="button" id="logout-btn" class="p-1 rounded-lg text-amber-700 hover:bg-amber-200/70 transition-colors" title="Выйти">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Admin Panel Button -->
+                    <button id="open-admin-btn" class="hidden sm:flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all border border-slate-200">
+                        <i data-lucide="shield" class="w-4 h-4 text-amber-600"></i>
+                        <span id="admin-btn-label">Админ</span>
+                        <span id="admin-new-badge" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold bg-rose-500 text-white rounded-full">0</span>
+                    </button>
+
+                    <!-- Pill-style Language Switcher -->
+                    <div class="hidden sm:flex items-center bg-slate-100 p-1 rounded-full border border-slate-200" role="group" aria-label="Language switcher">
+                        <button type="button" data-lang="ru" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all">RU</button>
+                        <button type="button" data-lang="uz" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all">UZ</button>
+                        <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all">EN</button>
+                    </div>
+
+                    <!-- Cart Button -->
+                    <button id="open-cart-btn" class="relative flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-3.5 sm:px-4 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-sm active:scale-95">
+                        <i data-lucide="shopping-cart" class="w-4 h-4 text-amber-400"></i>
+                        <span id="cart-btn-label" class="hidden sm:inline">Заказ</span>
+                        <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold bg-amber-500 text-slate-900 rounded-full">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Toggle Menu">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Filter Bar -->
+            <div class="py-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar" id="header-category-filters"></div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-4 space-y-3 shadow-lg">
+            <div class="flex items-center justify-between px-1 pb-2 border-b border-slate-100">
+                <span id="mobile-lang-label" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Язык</span>
+                <div class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200">
+                    <button type="button" data-lang="ru" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all">RU</button>
+                    <button type="button" data-lang="uz" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all">UZ</button>
+                    <button type="button" data-lang="en" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all">EN</button>
+                </div>
+            </div>
+
+            <div class="relative xl:hidden">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                    type="text"
+                    id="mobile-search-input"
+                    placeholder="Поиск услуги или мастера..."
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-100 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                >
+            </div>
+
+            <div class="space-y-1">
+                <a href="#catalog" id="mobile-nav-services" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-600 mobile-link">Услуги</a>
+                <a href="#how-it-works" id="mobile-nav-how" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-600 mobile-link">Как это работает</a>
+                <button type="button" id="mobile-open-auth-btn" class="w-full text-left flex items-center gap-2 px-3 py-2.5 rounded-lg text-base font-semibold text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="user" class="w-4 h-4"></i> <span id="mobile-auth-label">Войти / Регистрация</span>
+                </button>
+                <button type="button" id="mobile-logout-btn" class="hidden w-full text-left items-center justify-between px-3 py-2.5 rounded-lg text-base font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100">
+                    <span class="flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i> <span id="mobile-logout-label">Выйти</span></span>
+                    <span id="mobile-user-name" class="text-xs font-bold text-slate-700"></span>
+                </button>
+                <button type="button" id="mobile-open-admin-btn" class="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-lg text-base font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100">
+                    <span class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i> <span id="mobile-admin-label">Админ-панель</span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= HERO SECTION ================= -->
+    <section class="relative overflow-hidden bg-slate-900 text-white py-16 sm:py-24">
+        <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#f59e0b 1px, transparent 1px); background-size: 28px 28px;"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-orange-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs sm:text-sm font-medium mb-6 backdrop-blur-sm">
+                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                <span id="hero-badge">Гарантия на все работы до 2 лет • Проверенные бригады</span>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+                <span id="hero-title-main">Найдите проверенных строителей</span>
+                <span id="hero-title-accent" class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">для любых задач</span>
+            </h1>
+
+            <p id="hero-subtitle" class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-10">
+                От замены розетки до капитального ремонта квартиры под ключ. Фиксированные расценки, прозрачная смета и оплата только после приёмки работ.
+            </p>
+
+            <div class="max-w-2xl mx-auto mb-10">
+                <div class="relative flex items-center bg-white rounded-2xl p-2 shadow-2xl shadow-black/30">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-3 shrink-0"></i>
+                    <input
+                        type="text"
+                        id="hero-search-input"
+                        placeholder="Поиск услуги или мастера (плитка, электрик, обои)..."
+                        class="w-full px-3 py-2.5 text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none text-sm sm:text-base"
+                    >
+                    <button id="hero-search-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-5 sm:px-7 py-2.5 rounded-xl transition-colors shrink-0 text-sm sm:text-base">
+                        Найти
+                    </button>
+                </div>
+            </div>
+
+            <div id="hero-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto pt-2"></div>
+        </div>
+    </section>
+
+    <!-- ================= SERVICES CATALOG ================= -->
+    <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <h2 id="catalog-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Каталог строительных услуг</h2>
+                <p id="catalog-subtitle" class="text-slate-500 mt-1 text-sm sm:text-base">Выберите нужные работы и добавьте их в корзину для расчёта стоимости</p>
+            </div>
+            <div class="flex items-center gap-3 self-start sm:self-auto">
+                <span class="text-sm font-medium text-slate-600 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                    <span id="showing-label">Найдено услуг:</span> <span id="services-count" class="font-bold text-amber-600">0</span>
+                </span>
+            </div>
+        </div>
+
+        <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200">
+            <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                <i data-lucide="search-x" class="w-8 h-8"></i>
+            </div>
+            <h3 id="empty-title" class="text-lg font-bold text-slate-900 mb-1">По вашему запросу ничего не найдено</h3>
+            <p id="empty-subtitle" class="text-slate-500 text-sm mb-6">Попробуйте изменить поисковый запрос или выбрать другую категорию.</p>
+            <button id="reset-filters-btn" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm transition-colors">
+                Показать все услуги
+            </button>
+        </div>
+    </main>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section id="how-it-works" class="bg-white border-y border-slate-200 py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span id="how-eyebrow" class="text-amber-600 font-bold text-xs uppercase tracking-widest">Простой процесс</span>
+                <h2 id="how-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Как работает «СтройМастер»</h2>
+                <p id="how-subtitle" class="text-slate-500 mt-2 text-sm sm:text-base">Всего 3 шага от заявки до идеального результата в вашем доме</p>
+            </div>
+            <div id="how-steps-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-900">
+                            <i data-lucide="hard-hat" class="w-5 h-5"></i>
+                        </div>
+                        <span id="footer-brand-name" class="font-display text-xl font-extrabold text-white">Строй<span class="text-amber-500">Мастер</span></span>
+                    </div>
+                    <p id="footer-desc" class="text-sm max-w-sm leading-relaxed"></p>
+                </div>
+                <div>
+                    <h4 id="footer-nav-title" class="text-white font-bold mb-4 text-xs uppercase tracking-widest"></h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#catalog" id="footer-link-services" class="hover:text-amber-400 transition-colors"></a></li>
+                        <li><a href="#how-it-works" id="footer-link-how" class="hover:text-amber-400 transition-colors"></a></li>
+                        <li><button type="button" id="footer-link-admin" class="hover:text-amber-400 transition-colors flex items-center gap-1.5"><i data-lucide="shield" class="w-3.5 h-3.5"></i> <span id="footer-admin-text">Админ-панель</span></button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 id="footer-contact-title" class="text-white font-bold mb-4 text-xs uppercase tracking-widest"></h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-amber-500 shrink-0"></i><span id="footer-phone"></span></li>
+                        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-amber-500 shrink-0"></i><span id="footer-email"></span></li>
+                        <li class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-amber-500 shrink-0"></i><span id="footer-hours"></span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+                <p id="footer-copy"></p>
+                <div class="flex gap-6">
+                    <a href="#" id="footer-privacy" class="hover:text-white transition-colors"></a>
+                    <a href="#" id="footer-terms" class="hover:text-white transition-colors"></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= AUTH MODAL (REGISTER / LOGIN) ================= -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-200">
+        <div id="auth-modal-content" class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200">
+            <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="auth-modal-title" class="font-display font-extrabold text-lg leading-tight">Аккаунт</h2>
+                        <p id="auth-modal-subtitle" class="text-xs text-slate-400">Регистрация и вход в личный кабинет</p>
+                    </div>
+                </div>
+                <button type="button" id="auth-close-btn" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="px-6 pt-5">
+                <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="auth-tab-register" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all">Регистрация</button>
+                    <button type="button" id="auth-tab-login" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">Вход</button>
+                </div>
+            </div>
+
+            <!-- Error Alert -->
+            <div id="auth-error" class="hidden mx-6 mt-4 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+            <!-- Register Form -->
+            <form id="register-form" class="p-6 space-y-4">
+                <div>
+                    <label id="reg-label-name" class="block text-xs font-semibold text-slate-600 mb-1">Имя *</label>
+                    <input type="text" id="reg-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label id="reg-label-phone" class="block text-xs font-semibold text-slate-600 mb-1">Телефон *</label>
+                    <input type="tel" id="reg-phone" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label id="reg-label-email" class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+                    <input type="email" id="reg-email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label id="reg-label-pass" class="block text-xs font-semibold text-slate-600 mb-1">Пароль (мин. 6 символов) *</label>
+                    <input type="password" id="reg-pass" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <button type="submit" id="reg-submit-btn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold py-3 rounded-xl shadow-md shadow-amber-500/20 transition-all active:scale-[0.98]">
+                    Зарегистрироваться
+                </button>
+            </form>
+
+            <!-- Login Form -->
+            <form id="login-form" class="hidden p-6 space-y-4">
+                <div>
+                    <label id="login-label-identity" class="block text-xs font-semibold text-slate-600 mb-1">Email или телефон *</label>
+                    <input type="text" id="login-identity" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label id="login-label-pass" class="block text-xs font-semibold text-slate-600 mb-1">Пароль *</label>
+                    <input type="password" id="login-pass" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <button type="submit" id="login-submit-btn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3 rounded-xl shadow-md transition-all active:scale-[0.98]">
+                    Войти
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= SERVICE DETAILS MODAL ================= -->
+    <div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-200">
+        <div id="service-modal-content" class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl transform scale-95 transition-transform duration-200"></div>
+    </div>
+
+    <!-- ================= SLIDE-OVER SHOPPING CART DRAWER ================= -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 opacity-0"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-500"></i>
+                <h2 id="cart-title" class="text-lg font-extrabold text-slate-900">Ваш заказ</h2>
+            </div>
+            <button id="close-cart-btn" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors" aria-label="Close Cart">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div id="cart-items-container" class="space-y-4"></div>
+
+            <div id="cart-empty" class="text-center py-12">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                    <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                </div>
+                <p id="cart-empty-title" class="font-bold text-slate-800 mb-1">Корзина пока пуста</p>
+                <p id="cart-empty-subtitle" class="text-sm text-slate-500">Добавьте нужные услуги из каталога, чтобы оформить заявку.</p>
+            </div>
+
+            <form id="checkout-form" class="hidden space-y-4 pt-6 border-t border-slate-200">
+                <h3 id="form-title" class="font-bold text-slate-900 text-base">Данные для выезда мастера</h3>
+                <div>
+                    <label id="label-name" class="block text-xs font-semibold text-slate-600 mb-1">Ваше имя *</label>
+                    <input type="text" id="order-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label id="label-phone" class="block text-xs font-semibold text-slate-600 mb-1">Телефон *</label>
+                    <input type="tel" id="order-phone" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label id="label-address" class="block text-xs font-semibold text-slate-600 mb-1">Адрес объекта *</label>
+                    <input type="text" id="order-address" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label id="label-date" class="block text-xs font-semibold text-slate-600 mb-1">Желаемая дата</label>
+                    <input type="date" id="order-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm">
+                </div>
+            </form>
+
+            <div id="order-success" class="hidden text-center py-8 bg-emerald-50 border border-emerald-200 rounded-2xl p-6">
+                <div class="w-14 h-14 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-md shadow-emerald-500/30">
+                    <i data-lucide="check" class="w-8 h-8"></i>
+                </div>
+                <h3 id="success-title" class="text-lg font-extrabold text-emerald-900 mb-2">Заказ успешно оформлен!</h3>
+                <p id="order-success-text" class="text-sm text-emerald-700 mb-5"></p>
+                <button id="new-order-btn" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-colors">
+                    Вернуться в каталог
+                </button>
+            </div>
+        </div>
+
+        <div id="cart-footer" class="hidden px-6 py-5 bg-slate-50 border-t border-slate-200 space-y-3">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-slate-600">
+                    <span id="subtotal-label">Подытог</span>
+                    <span id="cart-subtotal" class="font-semibold text-slate-800">0 ₽</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span id="fee-label">Сервис и гарантия (5%)</span>
+                    <span id="cart-fee" class="font-semibold text-slate-800">0 ₽</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 text-base">
+                    <span id="total-label" class="font-bold text-slate-900">Итого (примерно)</span>
+                    <span id="cart-total" class="text-xl font-extrabold text-slate-900">0 ₽</span>
+                </div>
+            </div>
+            <button type="submit" form="checkout-form" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold py-3.5 rounded-xl shadow-md shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <span id="submit-order-label">Оформить заказ</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <p id="cart-disclaimer" class="text-[11px] text-center text-slate-400">Оплата производится только после выполнения и приёмки работ</p>
+        </div>
+    </aside>
+
+    <!-- ================= ADMIN PANEL MODAL ================= -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-900/70 backdrop-blur-sm opacity-0 transition-opacity duration-200">
+        <div id="admin-modal-content" class="bg-[#f8fafc] rounded-3xl max-w-6xl w-full h-[94vh] flex flex-col shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200 border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center shadow-md shadow-amber-500/20">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="admin-panel-title" class="font-display text-lg sm:text-xl font-extrabold leading-tight">Панель администратора</h2>
+                        <p id="admin-panel-subtitle" class="text-xs text-slate-400">Управление заказами, услугами и пользователями</p>
+                    </div>
+                </div>
+                <button id="admin-close-btn" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors" aria-label="Close Admin Panel">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="bg-white border-b border-slate-200 px-5 sm:px-7 flex items-center justify-between gap-3 shrink-0 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-1 py-2.5">
+                    <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-amber-500 text-slate-900">
+                        <i data-lucide="package" class="w-4 h-4"></i>
+                        <span id="admin-tab-orders-label">Заказы</span>
+                    </button>
+                    <button type="button" data-admin-tab="services" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="wrench" class="w-4 h-4"></i>
+                        <span id="admin-tab-services-label">Услуги и цены</span>
+                    </button>
+                    <button type="button" data-admin-tab="users" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span id="admin-tab-users-label">Пользователи</span>
+                    </button>
+                </div>
+                <button type="button" id="admin-clear-orders-btn" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+                    Очистить все заказы
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+                <!-- ORDERS TAB -->
+                <div id="admin-orders-view" class="space-y-6">
+                    <div id="admin-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="admin-status-filters"></div>
+                        <div class="relative w-full sm:w-64 shrink-0">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="admin-search-input" placeholder="Поиск по заказам..." class="w-full pl-9 pr-3 py-2 bg-slate-100 focus:bg-white border border-transparent focus:border-amber-500 rounded-xl text-xs sm:text-sm outline-none transition-all">
+                        </div>
+                    </div>
+                    <div id="admin-orders-list" class="space-y-4"></div>
+                    <div id="admin-orders-empty" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200">
+                        <i data-lucide="inbox" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                        <p id="admin-empty-orders-text" class="text-slate-500 font-medium text-sm">Заказов пока нет</p>
+                    </div>
+                </div>
+
+                <!-- SERVICES TAB -->
+                <div id="admin-services-view" class="hidden space-y-6">
+                    <form id="admin-add-service-form" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                        <h3 id="admin-add-srv-title" class="font-bold text-slate-900 text-base flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-amber-500"></i>
+                            Добавить новую услугу
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <input type="text" id="new-srv-title" required placeholder="Название услуги" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500">
+                            <input type="text" id="new-srv-contractor" required placeholder="Мастер / бригада" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500">
+                            <select id="new-srv-category" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500"></select>
+                            <input type="number" id="new-srv-price" required min="1" step="any" placeholder="Цена (в текущей валюте)" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500">
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-2 border-t border-slate-100">
+                            <img id="new-srv-img-preview" src="" alt="Preview" class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100">
+                            <div class="flex-1 space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="admin-pick-img-label" class="text-xs font-semibold text-slate-600">Выберите иллюстрацию:</span>
+                                    <div id="new-srv-scene-picker" class="flex flex-wrap gap-1.5"></div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                        <span id="admin-upload-img-label">Загрузить свою</span>
+                                        <input type="file" id="new-srv-img-file" accept="image/*" class="hidden">
+                                    </label>
+                                    <button type="submit" id="admin-add-srv-btn" class="ml-auto px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-xl text-sm transition-colors">
+                                        Добавить
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="admin-services-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- USERS TAB -->
+                <div id="admin-users-view" class="hidden space-y-4">
+                    <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    <div id="admin-users-empty" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200">
+                        <i data-lucide="users" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                        <p id="admin-empty-users-text" class="text-slate-500 font-medium text-sm">Зарегистрированных пользователей пока нет</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ORDER IMAGE PICKER MODAL ================= -->
+    <div id="order-img-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="order-img-modal-title" class="font-bold text-slate-900 text-lg">Картинка заказа</h3>
+                <button type="button" onclick="closeOrderImgModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <img id="order-img-preview" src="" alt="Order Preview" class="w-full h-44 object-cover rounded-2xl border border-slate-200 bg-slate-100">
+            <div id="order-img-scenes" class="grid grid-cols-4 gap-2"></div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span id="order-img-upload-label">Загрузить фото</span>
+                    <input type="file" id="order-img-file-input" accept="image/*" class="hidden">
+                </label>
+                <button type="button" onclick="closeOrderImgModal()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden items-center gap-2.5 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 text-sm font-medium transition-all duration-300 opacity-0 translate-y-4">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="toast-message">Добавлено в заказ</span>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        const STORAGE_ORDERS_KEY = 'buildmaster_orders_v2';
+        const STORAGE_SERVICES_KEY = 'buildmaster_services_v2';
+        const STORAGE_USERS_KEY = 'buildmaster_users_v1';
+        const STORAGE_CURRENT_USER_KEY = 'buildmaster_current_user_v1';
+        const STORAGE_LANG_KEY = 'buildmaster_lang';
+
+        const CATEGORY_IDS = ["all", "renovation", "plumbing", "electrical", "roofing", "painting", "masonry"];
+        const STATUS_KEYS = ["new", "in_progress", "completed", "cancelled"];
+
+        function makeSceneDataUrl(bg1, bg2, accent, shape) {
+            const icons = {
+                renovation: `<path d="M90 150 L200 70 L310 150 V220 H90 Z" fill="rgba(255,255,255,0.22)" stroke="white" stroke-width="6" stroke-linejoin="round"/><rect x="170" y="150" width="60" height="70" rx="6" fill="${accent}" opacity="0.9"/><rect x="115" y="145" width="38" height="34" rx="4" fill="white" opacity="0.85"/><rect x="247" y="145" width="38" height="34" rx="4" fill="white" opacity="0.85"/>`,
+                plumbing: `<path d="M200 68 C200 68 140 132 140 172 A60 60 0 0 0 260 172 C260 132 200 68 200 68 Z" fill="white" opacity="0.92"/><path d="M180 180 C180 160 198 140 198 140" stroke="${bg2}" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="115" y="210" width="170" height="16" rx="8" fill="${accent}" opacity="0.85"/>`,
+                electrical: `<polygon points="215,58 145,160 198,160 182,232 260,126 205,126" fill="${accent}" stroke="white" stroke-width="6" stroke-linejoin="round"/><circle cx="200" cy="145" r="95" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="6" stroke-dasharray="14 10"/>`,
+                roofing: `<polygon points="75,180 200,72 325,180" fill="white" opacity="0.92"/><polygon points="105,180 200,98 295,180" fill="${accent}" opacity="0.85"/><rect x="125" y="180" width="150" height="45" fill="rgba(255,255,255,0.3)"/><rect x="248" y="88" width="26" height="48" rx="4" fill="white" opacity="0.9"/>`,
+                painting: `<rect x="125" y="75" width="150" height="62" rx="14" fill="white" opacity="0.95"/><rect x="125" y="110" width="150" height="27" rx="8" fill="${accent}"/><path d="M275 106 H298 V162 H200 V195" fill="none" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="184" y="190" width="32" height="50" rx="8" fill="${accent}"/>`,
+                masonry: `<g fill="white" opacity="0.9"><rect x="95" y="82" width="64" height="36" rx="5"/><rect x="168" y="82" width="64" height="36" rx="5"/><rect x="241" y="82" width="64" height="36" rx="5"/><rect x="128" y="126" width="64" height="36" rx="5" fill="${accent}"/><rect x="201" y="126" width="64" height="36" rx="5"/><rect x="95" y="170" width="64" height="36" rx="5"/><rect x="168" y="170" width="64" height="36" rx="5" fill="${accent}"/><rect x="241" y="170" width="64" height="36" rx="5"/></g>`,
+                drywall: `<polygon points="105,110 200,72 295,110 200,148" fill="white" opacity="0.95"/><polygon points="105,152 200,114 295,152 200,190" fill="${accent}" opacity="0.9"/><polygon points="105,194 200,156 295,194 200,232" fill="white" opacity="0.72"/>`,
+                heating: `<path d="M135 205 C115 170 140 135 155 110 C158 135 178 145 178 145 C175 115 200 78 210 68 C218 105 245 125 255 158 C265 190 238 220 200 220 C168 220 145 215 135 205 Z" fill="white" opacity="0.95"/><path d="M178 205 C172 186 190 165 200 152 C210 165 224 186 218 205 Z" fill="${accent}"/>`
+            };
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+                <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+                <rect width="400" height="280" fill="url(#g)"/>
+                <circle cx="345" cy="48" r="78" fill="rgba(255,255,255,0.12)"/>
+                <circle cx="52" cy="240" r="88" fill="rgba(0,0,0,0.08)"/>
+                ${icons[shape] || icons.renovation}
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const SCENE_PRESETS = [
+            { id: 'renovation', url: makeSceneDataUrl('#059669', '#0f766e', '#fbbf24', 'renovation') },
+            { id: 'plumbing', url: makeSceneDataUrl('#0284c7', '#1d4ed8', '#38bdf8', 'plumbing') },
+            { id: 'electrical', url: makeSceneDataUrl('#3b82f6', '#4338ca', '#fbbf24', 'electrical') },
+            { id: 'roofing', url: makeSceneDataUrl('#ea580c', '#b91c1c', '#fde047', 'roofing') },
+            { id: 'painting', url: makeSceneDataUrl('#e11d48', '#be185d', '#fde68a', 'painting') },
+            { id: 'masonry', url: makeSceneDataUrl('#d97706', '#92400e', '#fef08a', 'masonry') },
+            { id: 'drywall', url: makeSceneDataUrl('#0d9488', '#047857', '#fcd34d', 'drywall') },
+            { id: 'heating', url: makeSceneDataUrl('#7c3aed', '#6d28d9', '#fb923c', 'heating') }
+        ];
+
+        function getPresetImage(sceneId) {
+            const found = SCENE_PRESETS.find(p => p.id === sceneId);
+            return found ? found.url : SCENE_PRESETS[0].url;
+        }
+
+        const I18N = {
+            ru: {
+                htmlLang: "ru", pageTitle: "СтройМастер — Проверенные строители для любых задач",
+                brandFirst: "Строй", brandSecond: "Мастер", brandSubtitle: "Сервис услуг",
+                navServices: "Услуги", navHow: "Как это работает",
+                authBtnLabel: "Войти", mobileAuthLabel: "Войти / Регистрация", logoutLabel: "Выйти",
+                authModalTitle: "Аккаунт", authModalSubtitle: "Регистрация и вход в личный кабинет",
+                authTabRegister: "Регистрация", authTabLogin: "Вход",
+                regLabelName: "Имя *", regLabelPhone: "Телефон *", regLabelEmail: "Email *", regLabelPass: "Пароль (мин. 6 символов) *",
+                regSubmitBtn: "Зарегистрироваться",
+                loginLabelIdentity: "Email или телефон *", loginLabelPass: "Пароль *", loginSubmitBtn: "Войти",
+                authErrExists: "Пользователь с таким email или телефоном уже существует",
+                authErrInvalid: "Неверный email/телефон или пароль",
+                toastRegistered: (name) => `Добро пожаловать, ${name}! Вы зарегистрированы.`,
+                toastLoggedIn: (name) => `С возвращением, ${name}!`,
+                toastLoggedOut: "Вы вышли из аккаунта",
+                adminBtnLabel: "Админ", mobileAdminLabel: "Админ-панель", mobileLangLabel: "Язык", cartBtnLabel: "Заказ",
+                searchPlaceholder: "Поиск услуги или мастера...",
+                heroSearchPlaceholder: "Поиск услуги или мастера (плитка, электрик, обои)...",
+                heroSearchBtn: "Найти",
+                heroBadge: "Гарантия на все работы до 2 лет • Проверенные бригады",
+                heroTitleMain: "Найдите проверенных строителей", heroTitleAccent: "для любых задач",
+                heroSubtitle: "От замены розетки до капитального ремонта квартиры под ключ. Фиксированные расценки, прозрачная смета и оплата только после приёмки работ.",
+                stats: [
+                    { value: "1 200+", label: "Проверенных мастеров" },
+                    { value: "4.9 / 5", label: "Средний рейтинг" },
+                    { value: "18 тыс+", label: "Выполненных заказов" },
+                    { value: "100%", label: "Гарантия качества" }
+                ],
+                categories: { all: "Все", renovation: "Ремонт под ключ", plumbing: "Сантехника", electrical: "Электрика", roofing: "Кровля", painting: "Малярные работы", masonry: "Плитка и бетон" },
+                catalogTitle: "Каталог строительных услуг", catalogSubtitle: "Выберите нужные работы и добавьте их в корзину для расчёта стоимости",
+                showingLabel: "Найдено услуг:", emptyTitle: "По вашему запросу ничего не найдено",
+                emptySubtitle: "Попробуйте изменить поисковый запрос или выбрать другую категорию.", resetFiltersBtn: "Показать все услуги",
+                estTimeLabel: "Срок:", startingAtLabel: "Стоимость от", btnDetails: "Подробнее", btnAddCart: "В корзину",
+                modalIncludedTitle: "Что входит в услугу:", modalQtyTitle: "Выберите объём / количество", modalEstTotal: "Примерная стоимость",
+                howEyebrow: "Простой процесс", howTitle: "Как работает «СтройМастер»", howSubtitle: "Всего 3 шага от заявки до идеального результата в вашем доме",
+                steps: [
+                    { num: "1", bg: "bg-amber-500 text-slate-900 shadow-amber-500/20", title: "Выбор услуги", desc: "Найдите нужные строительные или ремонтные работы в каталоге, изучите рейтинг мастеров и добавьте услуги в корзину с примерным объёмом." },
+                    { num: "2", bg: "bg-slate-900 text-amber-400", title: "Согласование и выезд", desc: "Мастер свяжется с вами в течение 15 минут для уточнения деталей, подтвердит итоговую смету и приедет на объект в удобный для вас день." },
+                    { num: "3", bg: "bg-orange-600 text-white shadow-orange-500/20", title: "Оплата по факту", desc: "Никаких скрытых предоплат. Вы проверяете качество выполненных работ, принимаете объект и только после этого оплачиваете услуги мастера." }
+                ],
+                footerDesc: "Удобный маркетплейс для поиска проверенных строителей, отделочников, сантехников и электриков с гарантией качества.",
+                footerNavTitle: "Навигация", footerContactTitle: "Контакты",
+                footerPhone: "+7 (800) 555-35-35", footerEmail: "info@stroymaster.ru", footerHours: "Ежедневно с 08:00 до 22:00",
+                footerCopy: "© 2026 СтройМастер. Все права защищены.", footerPrivacy: "Политика конфиденциальности", footerTerms: "Пользовательское соглашение",
+                cartTitle: "Ваш заказ", cartEmptyTitle: "Корзина пока пуста", cartEmptySubtitle: "Добавьте нужные услуги из каталога, чтобы оформить заявку.",
+                formTitle: "Данные для выезда мастера",
+                labelName: "Ваше имя *", placeholderName: "Например: Иван Иванов",
+                labelPhone: "Телефон *", placeholderPhone: "+7 (999) 000-00-00",
+                labelAddress: "Адрес объекта *", placeholderAddress: "Улица, дом, квартира", labelDate: "Желаемая дата",
+                subtotalLabel: "Подытог", feeLabel: "Сервис и гарантия (5%)", totalLabel: "Итого (примерно)",
+                submitOrderLabel: "Оформить заказ", cartDisclaimer: "Оплата производится только после выполнения и приёмки работ",
+                successTitle: "Заказ успешно оформлен!",
+                successText: (name, ref) => `${name}, номер вашей заявки ${ref}. Мастер свяжется с вами в течение 15 минут для подтверждения выезда.`,
+                newOrderBtn: "Вернуться в каталог", toastAdded: (title) => `«${title}» добавлено в заказ`, refPrefix: "SM-",
+                adminTitle: "Панель администратора", adminSubtitle: "Управление заказами, услугами и пользователями",
+                adminTabOrders: "Заказы", adminTabServices: "Услуги и цены", adminTabUsers: "Пользователи",
+                adminClearOrders: "Очистить все заказы", adminConfirmClear: "Удалить все заказы? Это действие нельзя отменить.",
+                adminSearchPlaceholder: "Поиск по имени, номеру, адресу...", adminEmptyOrders: "По выбранным фильтрам заказов нет",
+                adminEmptyUsers: "Зарегистрированных пользователей пока нет",
+                adminKpiTotal: "Всего заказов", adminKpiNew: "Новые заявки", adminKpiRevenue: "Сумма выполненных", adminKpiServices: "Активных услуг",
+                statusLabels: { all: "Все", new: "Новый", in_progress: "В работе", completed: "Выполнен", cancelled: "Отменён" },
+                adminAddSrvTitle: "Добавить новую услугу", adminNewSrvTitlePlaceholder: "Название услуги",
+                adminNewSrvContractorPlaceholder: "Мастер / бригада", adminNewSrvPricePlaceholder: "Цена",
+                adminPickImg: "Выберите иллюстрацию:", adminUploadImg: "Загрузить свою", adminAddBtn: "Добавить",
+                adminOrderImgModalTitle: "Картинка заказа", adminOrderImgBtn: "Сменить фото",
+                adminDeleteOrder: "Удалить", adminSavePrice: "Сохранить", adminPriceUpdated: "Цена обновлена", adminSrvAdded: "Услуга добавлена в каталог"
+            },
+            uz: {
+                htmlLang: "uz", pageTitle: "QurilishMaster — Ishonchli ustalar va qurilish xizmatlari",
+                brandFirst: "Qurilish", brandSecond: "Master", brandSubtitle: "Ustalar bozori",
+                navServices: "Xizmatlar", navHow: "Qanday ishlaydi",
+                authBtnLabel: "Kirish", mobileAuthLabel: "Kirish / Ro'yxatdan o'tish", logoutLabel: "Chiqish",
+                authModalTitle: "Shaxsiy kabinet", authModalSubtitle: "Ro'yxatdan o'tish va kirish",
+                authTabRegister: "Ro'yxatdan o'tish", authTabLogin: "Kirish",
+                regLabelName: "Ism *", regLabelPhone: "Telefon *", regLabelEmail: "Email *", regLabelPass: "Parol (min. 6 belgi) *",
+                regSubmitBtn: "Ro'yxatdan o'tish",
+                loginLabelIdentity: "Email yoki telefon *", loginLabelPass: "Parol *", loginSubmitBtn: "Kirish",
+                authErrExists: "Bunday email yoki telefon raqami allaqachon ro'yxatdan o'tgan",
+                authErrInvalid: "Noto'g'ri email/telefon yoki parol",
+                toastRegistered: (name) => `Xush kelibsiz, ${name}! Siz ro'yxatdan o'tdingiz.`,
+                toastLoggedIn: (name) => `Xush kelibsiz, ${name}!`,
+                toastLoggedOut: "Siz akkauntdan chiqdingiz",
+                adminBtnLabel: "Admin", mobileAdminLabel: "Admin panel", mobileLangLabel: "Til", cartBtnLabel: "Savat",
+                searchPlaceholder: "Xizmat yoki usta qidirish...", heroSearchPlaceholder: "Xizmat yoki usta qidirish (santexnika, tom, kafel)...",
+                heroSearchBtn: "Topish", heroBadge: "Tajribali va tekshirilgan ustalar • 2 yilgacha sifat kafolati",
+                heroTitleMain: "Har qanday qurilish ishlari uchun", heroTitleAccent: "ishonchli ustalarni toping",
+                heroSubtitle: "Kvartirani ta'mirlash, santexnika, elektr ishlari, tom yopish va pardozlash. Shaffof narxlar va qulay onlayn buyurtma.",
+                stats: [
+                    { value: "1 200+", label: "Tekshirilgan ustalar" },
+                    { value: "4.9 / 5", label: "O'rtacha reyting" },
+                    { value: "18 ming+", label: "Bajarilgan ishlar" },
+                    { value: "100%", label: "Sifat kafolati" }
+                ],
+                categories: { all: "Barchasi", renovation: "Ta'mirlash", plumbing: "Santexnika", electrical: "Elektr ishlari", roofing: "Tom yopish", painting: "Pardozlash", masonry: "Kafel va beton" },
+                catalogTitle: "Qurilish xizmatlari katalogi", catalogSubtitle: "Kerakli xizmatni tanlang, batafsil ma'lumot oling va savatga qo'shing",
+                showingLabel: "Topildi:", emptyTitle: "Xizmat topilmadi", emptySubtitle: "Qidiruv so'zini o'zgartirib ko'ring yoki boshqa kategoriyani tanlang.",
+                resetFiltersBtn: "Barcha xizmatlarni ko'rsatish", estTimeLabel: "Muddat:", startingAtLabel: "Narxi",
+                btnDetails: "Batafsil", btnAddCart: "Savatga",
+                modalIncludedTitle: "Xizmat ichiga kiradi:", modalQtyTitle: "Hajm / Miqdorni tanlang", modalEstTotal: "Taxminiy summa",
+                howEyebrow: "Oddiy jarayon", howTitle: "QurilishMaster qanday ishlaydi?", howSubtitle: "Ishonchli ustalarni uchta oson qadamda buyurtma qiling",
+                steps: [
+                    { num: "1", bg: "bg-amber-500 text-slate-900 shadow-amber-500/20", title: "Xizmatni tanlang", desc: "Katalogdan kerakli xizmatni toping, usta tajribasi va narxlarini solishtirib hajmni belgilang." },
+                    { num: "2", bg: "bg-slate-900 text-amber-400", title: "Buyurtma bering", desc: "Savat orqali buyurtmani rasmiylashtiring. Usta qisqa vaqt ichida siz bilan bog'lanib vaqtni kelishadi." },
+                    { num: "3", bg: "bg-orange-600 text-white shadow-orange-500/20", title: "Ishni qabul qiling", desc: "Ish sifatini tekshirib, qabul qilganingizdan so'ng to'lovni amalga oshirasiz." }
+                ],
+                footerDesc: "Har qanday uy va ofis loyihalari uchun tekshirilgan quruvchilar, santexniklar va elektriklarni topish bozori.",
+                footerNavTitle: "Platforma", footerContactTitle: "Aloqa",
+                footerPhone: "+998 (71) 200-45-45", footerEmail: "info@qurilishmaster.uz", footerHours: "Har kuni: 08:00 – 21:00",
+                footerCopy: "© 2026 QurilishMaster. Barcha huquqlar himoyalangan.", footerPrivacy: "Maxfiylik siyosati", footerTerms: "Foydalanish shartlari",
+                cartTitle: "Sizning savatingiz", cartEmptyTitle: "Savatingiz bo'sh", cartEmptySubtitle: "Buyurtma berish uchun katalogdan kerakli xizmatlarni qo'shing.",
+                formTitle: "Buyurtma va manzil ma'lumotlari",
+                labelName: "Ismingiz *", placeholderName: "Masalan: Sardor Alimov",
+                labelPhone: "Telefon raqamingiz *", placeholderPhone: "+998 (90) 123-45-67",
+                labelAddress: "Manzil *", placeholderAddress: "Ko'cha, uy, xonadon", labelDate: "Qulay sana",
+                subtotalLabel: "Oraliq jami", feeLabel: "Xizmat haqi (5%)", totalLabel: "Jami summa",
+                submitOrderLabel: "Buyurtma berish", cartDisclaimer: "Oldindan to'lov yo'q. To'lov ishni qabul qilganingizdan so'ng amalga oshiriladi.",
+                successTitle: "Buyurtmangiz qabul qilindi!",
+                successText: (name, ref) => `${name}, buyurtma raqamingiz: ${ref}. Usta tez orada siz bilan bog'lanib, ish vaqtini tasdiqlaydi.`,
+                newOrderBtn: "Katalogga qaytish", toastAdded: (title) => `"${title}" savatga qo'shildi`, refPrefix: "QM-",
+                adminTitle: "Admin paneli", adminSubtitle: "Buyurtmalar, xizmatlar va foydalanuvchilarni boshqarish",
+                adminTabOrders: "Buyurtmalar", adminTabServices: "Xizmatlar va narxlar", adminTabUsers: "Foydalanuvchilar",
+                adminClearOrders: "Hammasini tozalash", adminConfirmClear: "Barcha buyurtmalarni o'chirishni xohlaysizmi?",
+                adminSearchPlaceholder: "Ism, raqam, manzil bo'yicha qidirish...", adminEmptyOrders: "Buyurtmalar topilmadi",
+                adminEmptyUsers: "Ro'yxatdan o'tgan foydalanuvchilar yo'q",
+                adminKpiTotal: "Jami buyurtmalar", adminKpiNew: "Yangi arizalar", adminKpiRevenue: "Bajarilgan summa", adminKpiServices: "Faol xizmatlar",
+                statusLabels: { all: "Barchasi", new: "Yangi", in_progress: "Jarayonda", completed: "Bajarildi", cancelled: "Bekor qilindi" },
+                adminAddSrvTitle: "Yangi xizmat qo'shish", adminNewSrvTitlePlaceholder: "Xizmat nomi",
+                adminNewSrvContractorPlaceholder: "Usta / brigada", adminNewSrvPricePlaceholder: "Narxi",
+                adminPickImg: "Rasmni tanlang:", adminUploadImg: "O'zingiznikini yuklash", adminAddBtn: "Qo'shish",
+                adminOrderImgModalTitle: "Buyurtma rasmi", adminOrderImgBtn: "Rasmni o'zgartirish",
+                adminDeleteOrder: "O'chirish", adminSavePrice: "Saqlash", adminPriceUpdated: "Narx yangilandi", adminSrvAdded: "Xizmat katalogga qo'shildi"
+            },
+            en: {
+                htmlLang: "en", pageTitle: "BuildMaster — Hire Verified Builders & Contractors",
+                brandFirst: "Build", brandSecond: "Master", brandSubtitle: "Verified Pros",
+                navServices: "Services", navHow: "How It Works",
+                authBtnLabel: "Sign In", mobileAuthLabel: "Sign In / Register", logoutLabel: "Log Out",
+                authModalTitle: "Account", authModalSubtitle: "Register or sign in to your account",
+                authTabRegister: "Register", authTabLogin: "Sign In",
+                regLabelName: "Full Name *", regLabelPhone: "Phone *", regLabelEmail: "Email *", regLabelPass: "Password (min. 6 chars) *",
+                regSubmitBtn: "Create Account",
+                loginLabelIdentity: "Email or Phone *", loginLabelPass: "Password *", loginSubmitBtn: "Sign In",
+                authErrExists: "An account with this email or phone already exists",
+                authErrInvalid: "Invalid email/phone or password",
+                toastRegistered: (name) => `Welcome, ${name}! Your account has been created.`,
+                toastLoggedIn: (name) => `Welcome back, ${name}!`,
+                toastLoggedOut: "You have been logged out",
+                adminBtnLabel: "Admin", mobileAdminLabel: "Admin Panel", mobileLangLabel: "Language", cartBtnLabel: "Cart",
+                searchPlaceholder: "Search services or contractors...", heroSearchPlaceholder: "What do you need built or repaired? (e.g., Roofing, Plumbing)...",
+                heroSearchBtn: "Find Pros", heroBadge: "Licensed & Insured Pros • Up to 2-Year Workmanship Warranty",
+                heroTitleMain: "Hire Verified Builders & Contractors", heroTitleAccent: "for Every Project",
+                heroSubtitle: "From quick plumbing repairs and electrical upgrades to full interior renovations and roofing. Transparent pricing and pay only when the job is done right.",
+                stats: [
+                    { value: "1,200+", label: "Verified Contractors" },
+                    { value: "4.9 / 5", label: "Average Rating" },
+                    { value: "18k+", label: "Completed Jobs" },
+                    { value: "100%", label: "Satisfaction Guarantee" }
+                ],
+                categories: { all: "All", renovation: "Interior Renovation", plumbing: "Plumbing", electrical: "Electrical Work", roofing: "Roofing", painting: "Painting & Finishing", masonry: "Tile & Concrete" },
+                catalogTitle: "Construction Services Catalog", catalogSubtitle: "Browse top-rated specialists, inspect included work, and add services to your booking cart",
+                showingLabel: "Showing:", emptyTitle: "No matching services found", emptySubtitle: "Try adjusting your search keywords or selecting a different category.",
+                resetFiltersBtn: "Reset All Filters", estTimeLabel: "Est. time:", startingAtLabel: "Starting at",
+                btnDetails: "View Details", btnAddCart: "Add to Cart",
+                modalIncludedTitle: "What's Included:", modalQtyTitle: "Select Volume / Quantity", modalEstTotal: "Estimated Service Cost",
+                howEyebrow: "Simple Process", howTitle: "How BuildMaster Works", howSubtitle: "Book trusted builders in three effortless steps",
+                steps: [
+                    { num: "1", bg: "bg-amber-500 text-slate-900 shadow-amber-500/20", title: "Choose Your Service", desc: "Filter by trade, compare contractor ratings, review included work, and select the exact square footage or quantity you need." },
+                    { num: "2", bg: "bg-slate-900 text-amber-400", title: "Confirm & Schedule", desc: "Submit your booking request through the cart. Your assigned contractor confirms the final scope and arrival time within 30 minutes." },
+                    { num: "3", bg: "bg-orange-600 text-white shadow-orange-500/20", title: "Inspect & Pay Securely", desc: "No surprise fees. Inspect the completed construction or repair work with your contractor and pay securely after your approval." }
+                ],
+                footerDesc: "The modern marketplace to discover, compare, and book verified builders, licensed contractors, and skilled handymen for every home project.",
+                footerNavTitle: "Platform", footerContactTitle: "Support",
+                footerPhone: "+1 (800) 555-0199", footerEmail: "support@buildmaster.io", footerHours: "Mon–Sun: 7:00 AM – 9:00 PM",
+                footerCopy: "© 2026 BuildMaster Marketplace. All rights reserved.", footerPrivacy: "Privacy Policy", footerTerms: "Terms of Service",
+                cartTitle: "Your Booking Cart", cartEmptyTitle: "Your cart is empty", cartEmptySubtitle: "Add construction or repair services from the catalog to build your booking.",
+                formTitle: "Project & Contact Details",
+                labelName: "Full Name *", placeholderName: "e.g., Alex Johnson",
+                labelPhone: "Phone Number *", placeholderPhone: "+1 (555) 234-5678",
+                labelAddress: "Project Address *", placeholderAddress: "Street address, Apt/Suite, City", labelDate: "Preferred Start Date",
+                subtotalLabel: "Subtotal", feeLabel: "Service & Protection Fee (5%)", totalLabel: "Estimated Total",
+                submitOrderLabel: "Submit Booking Request", cartDisclaimer: "No upfront charge. Pay only after job completion & inspection.",
+                successTitle: "Booking Request Sent!",
+                successText: (name, ref) => `Thank you, ${name}! Your booking reference is ${ref}. A verified contractor will reach out within 30 minutes to confirm your schedule.`,
+                newOrderBtn: "Continue Browsing", toastAdded: (title) => `Added "${title}" to cart`, refPrefix: "BM-",
+                adminTitle: "Admin Dashboard", adminSubtitle: "Manage orders, services, and registered users",
+                adminTabOrders: "Orders", adminTabServices: "Services & Prices", adminTabUsers: "Users",
+                adminClearOrders: "Clear all orders", adminConfirmClear: "Delete all orders? This cannot be undone.",
+                adminSearchPlaceholder: "Search by name, ref, address...", adminEmptyOrders: "No orders match your filters",
+                adminEmptyUsers: "No registered users yet",
+                adminKpiTotal: "Total Orders", adminKpiNew: "New Requests", adminKpiRevenue: "Completed Total", adminKpiServices: "Active Services",
+                statusLabels: { all: "All", new: "New", in_progress: "In Progress", completed: "Completed", cancelled: "Cancelled" },
+                adminAddSrvTitle: "Add New Service", adminNewSrvTitlePlaceholder: "Service name",
+                adminNewSrvContractorPlaceholder: "Contractor / team", adminNewSrvPricePlaceholder: "Price",
+                adminPickImg: "Pick illustration:", adminUploadImg: "Upload image", adminAddBtn: "Add",
+                adminOrderImgModalTitle: "Order Image", adminOrderImgBtn: "Change photo",
+                adminDeleteOrder: "Delete", adminSavePrice: "Save", adminPriceUpdated: "Price updated", adminSrvAdded: "Service added to catalog"
+            }
+        };
+
+        const DEFAULT_SERVICES = [
+            {
+                id: 1, categoryId: "renovation", rating: 4.9, step: 10, defaultQty: 20, image: getPresetImage('renovation'),
+                prices: { ru: 4500, uz: 250000, en: 45 },
+                ru: { title: "Капитальный ремонт под ключ", contractor: "Бригада «УютСтрой»", experience: "12 лет опыта • Договор", unit: "м²", completionTime: "2–4 недели", description: "Комплексный ремонт квартир, комнат и домов под ключ. Выравнивание стен, укладка пола, монтаж потолков и чистовая отделка с гарантией.", included: ["Бесплатный лазерный замер и смета", "Демонтаж и вывоз строительного мусора", "Черновая и чистовая отделка всех поверхностей", "Финишная уборка и сдача объекта"] },
+                uz: { title: "Kvartirani to'liq ta'mirlash", contractor: "Akmal Qurilish Brigadasi", experience: "10 yillik tajriba • 145+ loyiha", unit: "m²", completionTime: "2–4 hafta", description: "Kvartira va uylarni kalit topshirish sharti bilan sifatli ta'mirlash. Devorlarni tekislash, pol qoplamalarini yotqizish va shift ishlari.", included: ["Bepul o'lchov va smeta tuzish", "Eski qoplamalarni demontaj qilish", "Sifatli pardozlash va pol ishlari", "Ish yakunida tozalash va topshirish"] },
+                en: { title: "Full Interior Renovation", contractor: "Apex Interior Pros", experience: "12 yrs exp • Licensed", unit: "sq ft", completionTime: "2–4 weeks", description: "Comprehensive interior remodeling for living rooms, bedrooms, kitchens, and basements including flooring, drywall, trim work, and turnkey finishing.", included: ["On-site laser measurement & detailed plan", "Demolition and safe debris disposal", "Flooring, drywall, and custom trim installation", "Final walkthrough and post-renovation clean"] }
+            },
+            {
+                id: 2, categoryId: "plumbing", rating: 4.9, step: 1, defaultQty: 1, image: getPresetImage('plumbing'),
+                prices: { ru: 2500, uz: 150000, en: 180 },
+                ru: { title: "Сантехника и разводка труб", contractor: "Сергей Волков", experience: "11 лет опыта • Мастер", unit: "услуга", completionTime: "2–5 часов", description: "Монтаж и подключение смесителей, раковин, унитазов, ванн и душевых кабин. Замена труб и устранение протечек с проверкой давления.", included: ["Диагностика системы и поиск протечек", "Демонтаж старого оборудования", "Установка и герметизация новых приборов", "Проверка под давлением и гарантия 1 год"] },
+                uz: { title: "Santexnika o'rnatish va ta'mirlash", contractor: "Sardor Santexnik", experience: "8 yillik tajriba • Tekshirilgan usta", unit: "xizmat", completionTime: "2–5 soat", description: "Kran, rakovina, unitaz, dush kabinasi va quvurlarni o'rnatish hamda ta'mirlash. Sizib chiqishlarni tezkor bartaraf etish.", included: ["Muammoni diagnostika qilish", "Eski uskunalarni yechish", "Yangi santexnika jihozlarini o'rnatish", "Bosim ostida tekshirish va kafolat"] },
+                en: { title: "Plumbing & Pipe Upgrade", contractor: "FlowRight Plumbing Co.", experience: "10 yrs exp • Master Plumber", unit: "service", completionTime: "2–5 hours", description: "Fast, reliable plumbing installations and leak repairs. From faucets, sinks, and water heaters to full copper or PEX repiping.", included: ["Full diagnostic & leak detection inspection", "Removal of old fixtures and valves", "Installation & watertight sealing of hardware", "Pressure testing and 1-year warranty"] }
+            },
+            {
+                id: 3, categoryId: "electrical", rating: 5.0, step: 1, defaultQty: 1, image: getPresetImage('electrical'),
+                prices: { ru: 3000, uz: 120000, en: 220 },
+                ru: { title: "Электромонтаж и сборка щитов", contractor: "Бригада «ВольтПро»", experience: "12 лет опыта • Допуск", unit: "услуга", completionTime: "3–6 часов", description: "Полная или частичная замена проводки, сборка и маркировка электрощитов, установка розеток, выключателей и освещения по нормам ПУЭ.", included: ["Расчёт нагрузки и диагностика сети", "Аккуратная прокладка кабеля и монтаж щита", "Проверка УЗО и автоматов защиты", "Тестирование цепи под нагрузкой"] },
+                uz: { title: "Elektr montaj va shit yig'ish", contractor: "ElektrPro Jamoasi", experience: "12 yillik tajriba • Sertifikatlangan", unit: "xizmat", completionTime: "3–6 soat", description: "Xonadon va ofislarda elektr simlarini yangilash, avtomat shitlarni yig'ish, rozetka, viklyuchatel va lyustralarni xavfsiz o'rnatish.", included: ["Yuklamani hisoblash va xavfsizlik tekshiruvi", "Simlarni tartibli tortish va ulash", "Rozetka va yoritkichlarni o'rnatish", "Tizimni to'liq sinovdan o'tkazish"] },
+                en: { title: "Electrical Wiring & Panels", contractor: "VoltCraft Electricians", experience: "14 yrs exp • Certified", unit: "service", completionTime: "3–6 hours", description: "Code-compliant residential electrical work including breaker panel upgrades, dedicated EV charger circuits, lighting, and outlets.", included: ["Safety load calculation & circuit inspection", "Clean wiring with labeled breakers", "GFCI/AFCI protection testing", "Permit-ready compliance documentation"] }
+            },
+            {
+                id: 4, categoryId: "roofing", rating: 4.9, step: 10, defaultQty: 50, image: getPresetImage('roofing'),
+                prices: { ru: 1800, uz: 95000, en: 8 },
+                ru: { title: "Кровельные работы и ремонт", contractor: "Бригада «КрышаПро»", experience: "14 лет опыта • Гарантия", unit: "м²", completionTime: "1–3 дня", description: "Монтаж и ремонт кровли из металлочерепицы, профнастила и мягкой черепицы. Установка водостоков и защита от протечек.", included: ["Осмотр и расчёт кровельного пирога", "Монтаж гидроизоляции и обрешётки", "Укладка кровельного покрытия", "Герметизация примыканий и уборка"] },
+                uz: { title: "Tom yopish va ta'mirlash", contractor: "Bahodir Tom Ustasi", experience: "11 yillik tajriba • Brigada", unit: "m²", completionTime: "1–3 kun", description: "Profnastil, metallocherepitsa va yumshoq tom yopish ishlari. Chakkadan o'tuvchi eski tomlarni ta'mirlash va tarnov o'rnatish.", included: ["Tom karkasini ko'zdan kechirish", "Gidroizolyatsiya qatlamini yotqizish", "Tom qoplamasini mustahkam o'rnatish", "Chetki qismlar va tarnovlarni yopish"] },
+                en: { title: "Roof Repair & Replacement", contractor: "Summit Roofing Group", experience: "15 yrs exp • Insured", unit: "sq ft", completionTime: "1–3 days", description: "Weatherproof roof repairs and full shingle or metal roof installations. Protect your home from leaks, storm damage, and wear.", included: ["Drone roof inspection & moisture check", "Underlayment and flashing replacement", "High-wind architectural shingle installation", "Magnetic nail sweep and gutter cleanup"] }
+            },
+            {
+                id: 5, categoryId: "painting", rating: 4.8, step: 10, defaultQty: 30, image: getPresetImage('painting'),
+                prices: { ru: 650, uz: 45000, en: 3.5 },
+                ru: { title: "Покраска стен и поклейка обоев", contractor: "Ольга Морозова", experience: "8 лет опыта • Без пыли", unit: "м²", completionTime: "1–3 дня", description: "Аккуратная покраска стен и потолков, поклейка флизелиновых и виниловых обоев с подгоном рисунка и идеальными стыками.", included: ["Защита мебели и полов плёнкой", "Грунтование и мелкая шпаклёвка стен", "Покраска в 2 слоя или оклейка обоями", "Чистая сдача рабочего места"] },
+                uz: { title: "Devor bo'yash va oboy yopishtirish", contractor: "Jamshid Pardozchi", experience: "7 yillik tajriba • Aniqlik kafolati", unit: "m²", completionTime: "1–3 kun", description: "Devor va shiftlarni sifatli bo'yash, zamonaviy oboylarni choklarini sezdirmasdan yopishtirish va yuzani tayyorlash.", included: ["Mebel va pollarni plyonka bilan himoyalash", "Devorlarni gruntovka qilish", "Bo'yoqni 2 qatlam surish yoki oboy yopishtirish", "Ish joyini tozalab topshirish"] },
+                en: { title: "Interior Painting & Finishing", contractor: "TrueCoat Painters", experience: "9 yrs exp • Verified", unit: "sq ft", completionTime: "1–3 days", description: "Crisp, streak-free interior painting for walls, ceilings, doors, and baseboards using premium low-VOC paints.", included: ["Furniture masking and floor protection", "Minor drywall patching, sanding & priming", "Two smooth coats of premium low-VOC paint", "Touch-ups and final homeowner inspection"] }
+            },
+            {
+                id: 6, categoryId: "masonry", rating: 4.9, step: 5, defaultQty: 15, image: getPresetImage('masonry'),
+                prices: { ru: 1500, uz: 85000, en: 16 },
+                ru: { title: "Укладка плитки и керамогранита", contractor: "Алексей Смирнов", experience: "9 лет опыта • 140+ ванных", unit: "м²", completionTime: "2–5 дней", description: "Профессиональная укладка керамической плитки и керамогранита на пол и стены по лазерному уровню с затиркой швов.", included: ["Подготовка и гидроизо
